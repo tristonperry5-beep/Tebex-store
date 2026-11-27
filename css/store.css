@@ -248,15 +248,18 @@ a { color: inherit; }
 .hero-copy {
   position: relative;
   z-index: 3;
-  max-width: 680px;
+  max-width: 760px;
   margin-top: 28px;
 }
 .lede {
   margin: 0 0 22px;
-  max-width: 46ch;
+  max-width: none;
   color: var(--muted);
   font-size: 1.05rem;
 }
+.lede p { margin: 0 0 14px; }
+.lede p:last-child { margin-bottom: 0; }
+.lede strong { color: var(--gold-2); font-weight: 600; }
 .eyebrow {
   margin: 0 0 8px;
   color: var(--green);
