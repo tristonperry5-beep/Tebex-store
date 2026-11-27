@@ -139,8 +139,7 @@
   function art(pkg, className) {
     const src = imageOf(pkg);
     const frame = h("div", { class: className || "card-art" });
-    if (src) frame.append(h("img", { class: "cover", src, alt: "" }));
-    else frame.append(h("img", { class: "watermark", src: "assets/logo-mark.png", alt: "" }));
+    if (src) frame.append(h("img", { class: "cover", src, alt: "", decoding: "async" }));
     return frame;
   }
 
@@ -265,7 +264,7 @@
       const known = state.packages.find((pkg) => pkg.id === line.id || pkg.ident === line.ident || pkg.name === line.name);
       const thumb = imageOf(known || line);
       const thumbFrame = h("div", { class: "line-art" });
-      thumbFrame.append(h("img", { src: thumb || "assets/logo-mark.png", alt: "", class: thumb ? "cover" : "watermark" }));
+      if (thumb) thumbFrame.append(h("img", { src: thumb, alt: "", class: "cover", decoding: "async" }));
       return h(
         "div",
         { class: "line" },
@@ -696,8 +695,19 @@
         closeCart();
       }
     });
+    let navTicking = false;
+    let navSolid = false;
     window.addEventListener("scroll", () => {
-      $("nav").classList.toggle("scrolled", window.scrollY > 12);
+      if (navTicking) return;
+      navTicking = true;
+      requestAnimationFrame(() => {
+        const solid = window.scrollY > 12;
+        if (solid !== navSolid) {
+          navSolid = solid;
+          $("nav").classList.toggle("scrolled", solid);
+        }
+        navTicking = false;
+      });
     }, { passive: true });
     if (config.discordUrl) {
       const link = $("discord-link");
