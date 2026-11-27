@@ -846,7 +846,12 @@
     if (config.discordUrl) {
       const link = $("discord-link");
       link.href = config.discordUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       link.hidden = false;
+      const icon = $("discord-icon");
+      icon.href = config.discordUrl;
+      icon.hidden = false;
     }
     if (config.serverUrl) {
       const link = $("server-link");
