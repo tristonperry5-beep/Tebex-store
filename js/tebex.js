@@ -107,7 +107,13 @@
       const body = await request(
         `${tokenPath(token)}/baskets/${encodeURIComponent(ident)}/auth?returnUrl=${encodeURIComponent(returnUrl)}`
       );
-      const list = Array.isArray(body) ? body : body?.data || [];
+      const list = Array.isArray(body)
+        ? body
+        : body && typeof body.url === "string"
+          ? [body]
+          : Array.isArray(body?.data)
+            ? body.data
+            : [];
       return list.filter((item) => item && typeof item.url === "string" && item.url);
     },
   };

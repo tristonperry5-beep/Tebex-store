@@ -42,10 +42,13 @@
           <a id="discord-link" href="#" hidden>Discord</a>
           <a id="server-link" href="#" hidden>Server</a>
         </nav>
-        <button class="cart-button" id="open-cart" type="button" aria-label="Open basket">
-          <span>Basket</span>
-          <strong id="cart-count">0</strong>
-        </button>
+        <div class="nav-actions">
+          <a class="docs-button" id="docs-link" href="#">Docs</a>
+          <button class="cart-button" id="open-cart" type="button" aria-label="Open basket">
+            <span>Basket</span>
+            <strong id="cart-count">0</strong>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -88,8 +91,9 @@
           </div>
           <p id="mode-note" class="mode-note" hidden></p>
           <div id="identity" class="identity" hidden>
-            <label for="username">In-game username</label>
-            <input id="username" type="text" maxlength="255" placeholder="Required before a package can be added" autocomplete="username" />
+            <p id="cfx-copy">Sign in with CFX so the script is delivered to your Cfx.re account.</p>
+            <button class="btn green" id="cfx-signin" type="button">Sign in with CFX</button>
+            <p id="cfx-status" hidden></p>
           </div>
           <div id="chips" class="chips" role="tablist" aria-label="Categories"></div>
           <div id="grid" class="grid" aria-live="polite"></div>

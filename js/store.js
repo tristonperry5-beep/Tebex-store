@@ -3,8 +3,8 @@
   const token = String(config.publicToken || "").trim();
   const live = token && !/your_public_token|paste/i.test(token);
   const BASKET_KEY = "chaosworks.basket";
-  const USER_KEY = "chaosworks.username";
   const PREVIEW_KEY = "chaosworks.previewCart";
+  const PENDING_PACKAGE_KEY = "chaosworks.pendingPackage";
 
   const PREVIEW = [
     packagePreview("crown", "Scripts", "Crown Commission", 75, "single", "A custom resource built around your server and delivered as a Tebex package."),
@@ -24,7 +24,6 @@
     query: "",
     basket: null,
     previewLines: loadPreview(),
-    username: localStorage.getItem(USER_KEY) || "",
     authProviders: [],
     busy: false,
     page: null,
@@ -503,7 +502,6 @@
       cancel_url: returnUrl("checkout=cancel"),
       complete_auto_redirect: true,
     };
-    if (state.username) payload.username = state.username;
     state.basket = await window.TebexStore.createBasket(token, payload);
     localStorage.setItem(BASKET_KEY, state.basket.ident);
     return state.basket;
@@ -516,17 +514,75 @@
     return state.basket;
   }
 
-  function requireUsername() {
-    if (!live || !state.store?.supports_usernames) return true;
-    if (state.username.trim()) return true;
-    $("identity").hidden = false;
-    $("username").focus();
-    toast("Enter your in-game username first.");
-    return false;
+  function needsCfx() {
+    return live && /fivem/i.test(String(state.store?.platform_type || ""));
+  }
+
+  function isSignedIn() {
+    return Boolean(state.basket?.username_id || state.basket?.username);
+  }
+
+  function renderIdentity() {
+    const box = $("identity");
+    if (!box || !needsCfx()) {
+      if (box) box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const signed = isSignedIn();
+    $("cfx-copy").hidden = signed;
+    $("cfx-signin").hidden = signed;
+    const status = $("cfx-status");
+    status.hidden = !signed;
+    status.textContent = signed ? `Signed in as ${state.basket.username || "your Cfx.re account"}` : "";
+  }
+
+  function cfxProvider(providers) {
+    return (
+      providers.find((item) => /fivem|cfx/i.test(`${item.name || ""} ${item.url || ""}`)) ||
+      providers[0] ||
+      null
+    );
+  }
+
+  async function signInWithCfx(options = {}) {
+    const button = $("cfx-signin");
+    state.busy = true;
+    if (button) button.disabled = true;
+    try {
+      await ensureBasket();
+      const providers = await window.TebexStore.authLinks(token, state.basket.ident, returnUrl("auth=return"));
+      const provider = cfxProvider(providers);
+      if (!provider?.url) {
+        toast("CFX sign-in is not available for this basket yet.");
+        state.busy = false;
+        if (button) button.disabled = false;
+        return false;
+      }
+      if (options.checkout) sessionStorage.setItem("chaosworks.pendingCheckout", "1");
+      else sessionStorage.removeItem("chaosworks.pendingCheckout");
+      window.location.href = provider.url;
+      return true;
+    } catch (error) {
+      state.busy = false;
+      if (button) button.disabled = false;
+      toast(error.message);
+      return false;
+    }
   }
 
   async function addPackage(pkg, variableData) {
-    if (!requireUsername()) return;
+    if (needsCfx() && !isSignedIn()) {
+      sessionStorage.setItem(
+        PENDING_PACKAGE_KEY,
+        JSON.stringify({
+          package_id: pkg.ident || String(pkg.id),
+          variableData: variableData || {},
+        })
+      );
+      await signInWithCfx();
+      return;
+    }
     if (!live) {
       const existing = state.previewLines.find((line) => line.ident === pkg.ident);
       if (existing) existing.quantity += 1;
@@ -598,23 +654,14 @@
       toast("Add a package before checkout.");
       return;
     }
-    if (!requireUsername()) return;
+    if (needsCfx() && !isSignedIn()) {
+      await signInWithCfx({ checkout: true });
+      return;
+    }
     state.busy = true;
     renderCart();
     try {
       await ensureBasket();
-      const providers = await window.TebexStore.authLinks(token, state.basket.ident, returnUrl("auth=return"));
-      sessionStorage.setItem("chaosworks.pendingCheckout", "1");
-      if (providers.length === 1) {
-        window.location.href = providers[0].url;
-        return;
-      }
-      if (providers.length > 1) {
-        state.authProviders = providers;
-        state.busy = false;
-        renderCart();
-        return;
-      }
       const basket = await refreshBasket();
       window.location.href = basket.links.checkout;
     } catch (error) {
@@ -673,10 +720,9 @@
       state.query = event.target.value;
       renderStore();
     });
-    $("username").value = state.username;
-    $("username").addEventListener("input", (event) => {
-      state.username = event.target.value.trim();
-      localStorage.setItem(USER_KEY, state.username);
+    $("cfx-signin").addEventListener("click", () => {
+      sessionStorage.removeItem(PENDING_PACKAGE_KEY);
+      signInWithCfx();
     });
     $("menu-toggle").addEventListener("click", () => {
       const links = $("nav-links");
@@ -718,6 +764,14 @@
       const link = $("server-link");
       link.href = config.serverUrl;
       link.hidden = false;
+    }
+    const docs = $("docs-link");
+    if (config.docsUrl) {
+      docs.href = config.docsUrl;
+      docs.target = "_blank";
+      docs.rel = "noopener noreferrer";
+    } else {
+      docs.addEventListener("click", (event) => event.preventDefault());
     }
   }
 
@@ -765,7 +819,6 @@
       if (store?.description) {
         $("studio-copy").innerHTML = sanitize(store.description);
       }
-      if (store?.supports_usernames) $("identity").hidden = false;
       renderPages();
       renderStore();
 
@@ -778,10 +831,39 @@
         }
       }
       renderCart();
+      renderIdentity();
 
-      if (params.get("auth") === "return" && sessionStorage.getItem("chaosworks.pendingCheckout") && state.basket?.links?.checkout) {
+      if (params.get("auth") === "return") {
+        const pendingCheckout = sessionStorage.getItem("chaosworks.pendingCheckout");
+        const pendingRaw = sessionStorage.getItem(PENDING_PACKAGE_KEY);
         sessionStorage.removeItem("chaosworks.pendingCheckout");
-        window.location.href = state.basket.links.checkout;
+        sessionStorage.removeItem(PENDING_PACKAGE_KEY);
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete("auth");
+        history.replaceState({}, "", `${clean.pathname}${clean.search}${clean.hash}`);
+        if (!isSignedIn()) {
+          toast("CFX sign-in did not finish. Try again.");
+        } else if (pendingCheckout && state.basket?.links?.checkout) {
+          window.location.href = state.basket.links.checkout;
+          return;
+        } else if (pendingRaw) {
+          try {
+            const pending = JSON.parse(pendingRaw);
+            const payload = { package_id: pending.package_id, quantity: 1 };
+            if (pending.variableData && Object.keys(pending.variableData).length) {
+              payload.variable_data = pending.variableData;
+            }
+            state.basket = await window.TebexStore.addPackage(state.basket.ident, payload);
+            renderCart();
+            openCart();
+            toast("Signed in. Package added to the basket.");
+          } catch (error) {
+            toast(error.message);
+          }
+        } else {
+          toast(`Signed in as ${state.basket.username || "your Cfx.re account"}.`);
+        }
+        renderIdentity();
       }
     } catch (error) {
       $("grid").replaceChildren(h("div", { class: "empty" }, error.message));
