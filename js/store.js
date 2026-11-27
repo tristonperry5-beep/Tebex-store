@@ -1,0 +1,783 @@
+(function () {
+  const config = window.CHAOSWORKS || {};
+  const token = String(config.publicToken || "").trim();
+  const live = token && !/your_public_token|paste/i.test(token);
+  const BASKET_KEY = "chaosworks.basket";
+  const USER_KEY = "chaosworks.username";
+  const PREVIEW_KEY = "chaosworks.previewCart";
+
+  const PREVIEW = [
+    packagePreview("crown", "Scripts", "Crown Commission", 75, "single", "A custom resource built around your server and delivered as a Tebex package."),
+    packagePreview("monthly", "Subscriptions", "Chaosworks Monthly", 15, "subscription", "Priority fixes, small feature drops, and a direct line to the studio."),
+    packagePreview("city", "Services", "Neon City Setup", 120, "single", "Framework install, store commands, and a first-week support window."),
+    packagePreview("drop", "Scripts", "Royal Drop", 30, "single", "A featured one-time package. This card is standing in until the live catalog loads."),
+    packagePreview("bundle", "Scripts", "Smoke & Gold Bundle", 40, "single", "Studio resources sold together. The struck price shows how a Tebex discount will look.", 55),
+    packagePreview("retainer", "Subscriptions", "Studio Retainer", 40, "subscription", "Ongoing development time each month, billed through your Tebex subscription."),
+  ];
+
+  const state = {
+    store: null,
+    categories: [],
+    packages: [],
+    pages: [],
+    category: "all",
+    query: "",
+    basket: null,
+    previewLines: loadPreview(),
+    username: localStorage.getItem(USER_KEY) || "",
+    authProviders: [],
+    busy: false,
+    page: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function packagePreview(id, category, name, price, type, description, base) {
+    return {
+      id: `preview-${id}`,
+      ident: `preview-${id}`,
+      name,
+      description: `<p>${description}</p>`,
+      type,
+      category: { name: category },
+      categoryName: category,
+      base_price: base || price,
+      total_price: price,
+      discount: base ? base - price : 0,
+      currency: "USD",
+      disable_quantity: type === "subscription",
+      preview: true,
+    };
+  }
+
+  function loadPreview() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREVIEW_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function savePreview() {
+    localStorage.setItem(PREVIEW_KEY, JSON.stringify(state.previewLines));
+  }
+
+  function money(amount, currency) {
+    const value = Number(amount || 0);
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: currency || state.store?.currency || "USD",
+      }).format(value);
+    } catch {
+      return `${currency || "USD"} ${value.toFixed(2)}`;
+    }
+  }
+
+  function excerpt(html, limit = 120) {
+    const text = String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (text.length <= limit) return text;
+    return `${text.slice(0, limit).trim()}…`;
+  }
+
+  function sanitize(html) {
+    const allowed = new Set(["P", "BR", "UL", "OL", "LI", "STRONG", "EM", "B", "I", "A", "H2", "H3", "H4", "BLOCKQUOTE"]);
+    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+    const clean = (node) => {
+      [...node.childNodes].forEach((child) => {
+        if (child.nodeType !== 1) return;
+        if (!allowed.has(child.tagName)) {
+          child.replaceWith(...child.childNodes);
+          clean(node);
+          return;
+        }
+        [...child.attributes].forEach((attr) => {
+          if (child.tagName === "A" && attr.name === "href" && /^https?:/i.test(attr.value)) {
+            child.setAttribute("rel", "noopener noreferrer");
+            child.setAttribute("target", "_blank");
+          } else {
+            child.removeAttribute(attr.name);
+          }
+        });
+        clean(child);
+      });
+    };
+    clean(doc.body);
+    return doc.body.innerHTML;
+  }
+
+  function h(tag, props = {}, ...kids) {
+    const node = document.createElement(tag);
+    Object.entries(props).forEach(([key, value]) => {
+      if (value == null || value === false) return;
+      if (key === "class") node.className = value;
+      else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2).toLowerCase(), value);
+      else node.setAttribute(key, value);
+    });
+    kids.flat().forEach((kid) => {
+      if (kid == null || kid === false) return;
+      node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    });
+    return node;
+  }
+
+  function toast(message) {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => node.classList.remove("show"), 3200);
+  }
+
+  function imageOf(pkg) {
+    if (pkg.image) return pkg.image;
+    const media = (pkg.media || []).find((item) => item.primary) || (pkg.media || [])[0];
+    return media?.url || "";
+  }
+
+  function art(pkg, className) {
+    const src = imageOf(pkg);
+    const frame = h("div", { class: className || "card-art" });
+    if (src) frame.append(h("img", { class: "cover", src, alt: "" }));
+    else frame.append(h("img", { class: "watermark", src: "assets/logo-mark.png", alt: "" }));
+    return frame;
+  }
+
+  function visiblePackages() {
+    const q = state.query.trim().toLowerCase();
+    return state.packages.filter((pkg) => {
+      const category = pkg.categoryName || pkg.category?.name || "Packages";
+      const matchesCategory = state.category === "all" || category === state.category;
+      const haystack = `${pkg.name} ${excerpt(pkg.description, 400)}`.toLowerCase();
+      return matchesCategory && (!q || haystack.includes(q));
+    });
+  }
+
+  function renderChips() {
+    const names = ["all", ...new Set(state.packages.map((pkg) => pkg.categoryName || pkg.category?.name || "Packages"))];
+    const box = $("chips");
+    box.replaceChildren(
+      ...names.map((name) =>
+        h(
+          "button",
+          {
+            class: "chip",
+            type: "button",
+            role: "tab",
+            "aria-selected": String(state.category === name),
+            onclick: () => {
+              state.category = name;
+              renderStore();
+            },
+          },
+          name === "all" ? "All" : name
+        )
+      )
+    );
+  }
+
+  function renderStore() {
+    renderChips();
+    const items = visiblePackages();
+    const grid = $("grid");
+    if (!items.length) {
+      grid.replaceChildren(h("div", { class: "empty" }, "No packages match that search."));
+      return;
+    }
+    grid.replaceChildren(
+      ...items.map((pkg, index) => {
+        const featured = index === 0 && state.category === "all" && !state.query;
+        const price = h("div", { class: "price" });
+        if (pkg.discount > 0) price.append(h("s", {}, money(pkg.base_price, pkg.currency)));
+        price.append(money(pkg.total_price, pkg.currency));
+        const body = h(
+          "div",
+          { class: "card-body" },
+          h(
+            "div",
+            { class: "meta" },
+            h("span", { class: "pill" }, pkg.categoryName || pkg.category?.name || "Package"),
+            pkg.type === "subscription" ? h("span", { class: "pill purple" }, "Subscription") : null,
+            pkg.discount > 0 ? h("span", { class: "pill gold" }, "Sale") : null
+          ),
+          h("h3", {}, pkg.name),
+          h("p", { class: "excerpt" }, excerpt(pkg.description)),
+          h("div", { class: "price-row" }, price),
+          h(
+            "div",
+            { class: "card-actions" },
+            h("button", { class: "btn ghost", type: "button", onclick: () => openModal(pkg) }, "Details"),
+            h("button", { class: "btn green", type: "button", onclick: () => addPackage(pkg) }, "Add")
+          )
+        );
+        const card = h("article", { class: featured ? "card featured" : "card" });
+        if (featured) card.append(h("div", { class: "card-layout" }, art(pkg), body));
+        else card.append(art(pkg), body);
+        return card;
+      })
+    );
+  }
+
+  function setBanner(kind, message) {
+    const banner = $("banner");
+    if (!message) {
+      banner.hidden = true;
+      banner.textContent = "";
+      return;
+    }
+    banner.hidden = false;
+    banner.className = `banner wrap ${kind || ""}`;
+    banner.textContent = message;
+  }
+
+  function lineCount() {
+    if (!live) return state.previewLines.reduce((sum, line) => sum + line.quantity, 0);
+    return (state.basket?.packages || []).reduce((sum, line) => sum + lineQuantity(line), 0);
+  }
+
+  function lineQuantity(line) {
+    return line.in_basket?.quantity ?? line.quantity ?? line.qty ?? 1;
+  }
+
+  function linePrice(line) {
+    return line.in_basket?.price ?? line.total_price ?? line.price ?? 0;
+  }
+
+  function lineKey(line) {
+    return line.ident || String(line.id);
+  }
+
+  function renderCart() {
+    $("cart-count").textContent = String(lineCount());
+    const body = $("cart-body");
+    const lines = live ? state.basket?.packages || [] : previewBasket();
+    if (!lines.length) {
+      body.replaceChildren(
+        h("p", { class: "muted" }, "Your basket is empty."),
+        state.authProviders.length ? authBlock() : null
+      );
+      return;
+    }
+
+    const currency = state.basket?.currency || state.store?.currency || "USD";
+    const rows = lines.map((line) => {
+      const known = state.packages.find((pkg) => pkg.id === line.id || pkg.ident === line.ident || pkg.name === line.name);
+      const thumb = imageOf(known || line);
+      const thumbFrame = h("div", { class: "line-art" });
+      thumbFrame.append(h("img", { src: thumb || "assets/logo-mark.png", alt: "", class: thumb ? "cover" : "watermark" }));
+      return h(
+        "div",
+        { class: "line" },
+        thumbFrame,
+        h(
+          "div",
+          {},
+          h("div", { class: "line-top" }, h("h3", {}, line.name || known?.name || "Package"), h("button", { class: "icon-button", type: "button", onclick: () => removeLine(line) }, "Remove")),
+          h("p", { class: "muted" }, money(linePrice(line), line.currency || currency)),
+          h(
+            "div",
+            { class: "qty" },
+            h("button", { type: "button", "aria-label": "Decrease quantity", onclick: () => changeQty(line, lineQuantity(line) - 1) }, "−"),
+            h("span", {}, String(lineQuantity(line))),
+            h("button", { type: "button", "aria-label": "Increase quantity", onclick: () => changeQty(line, lineQuantity(line) + 1) }, "+")
+          )
+        )
+      );
+    });
+
+    const totals = h("div", { class: "totals" });
+    if (live && state.basket) {
+      const totalRows = [
+        h("div", {}, h("span", {}, "Subtotal"), h("span", {}, money(state.basket.base_price, currency))),
+        Number(state.basket.sales_tax)
+          ? h("div", {}, h("span", {}, "Tax"), h("span", {}, money(state.basket.sales_tax, currency)))
+          : null,
+        h("div", { class: "due" }, h("span", {}, "Due"), h("strong", {}, money(state.basket.total_price, currency))),
+      ].filter(Boolean);
+      totals.replaceChildren(...totalRows);
+    } else {
+      const total = lines.reduce((sum, line) => sum + Number(line.price || 0) * lineQuantity(line), 0);
+      totals.append(h("div", { class: "due" }, h("span", {}, "Due"), h("strong", {}, money(total, "USD"))));
+    }
+
+    body.replaceChildren(
+      ...[
+        ...rows,
+        live ? couponBox() : null,
+        couponList(),
+        totals,
+        state.authProviders.length ? authBlock() : null,
+        h(
+          "button",
+          { class: "btn solid full", type: "button", disabled: state.busy ? "" : null, onclick: checkout },
+          state.busy ? "Working…" : "Checkout"
+        ),
+      ].filter(Boolean)
+    );
+  }
+
+  function previewBasket() {
+    return state.previewLines
+      .map((line) => {
+        const pkg = state.packages.find((item) => item.ident === line.ident);
+        if (!pkg) return null;
+        return { ...pkg, quantity: line.quantity, price: pkg.total_price };
+      })
+      .filter(Boolean);
+  }
+
+  function couponBox() {
+    const input = h("input", { type: "text", placeholder: "Coupon code", "aria-label": "Coupon code" });
+    return h(
+      "form",
+      {
+        class: "coupon",
+        onsubmit: async (event) => {
+          event.preventDefault();
+          const code = input.value.trim();
+          if (!code) return;
+          try {
+            await ensureBasket();
+            await window.TebexStore.applyCoupon(token, state.basket.ident, code);
+            await refreshBasket();
+            toast("Coupon applied.");
+          } catch (error) {
+            toast(error.message);
+          }
+        },
+      },
+      input,
+      h("button", { class: "btn ghost", type: "submit" }, "Apply")
+    );
+  }
+
+  function couponList() {
+    const coupons = state.basket?.coupons || [];
+    if (!coupons.length) return null;
+    return h(
+      "div",
+      { class: "auth-list" },
+      ...coupons.map((coupon) => {
+        const code = typeof coupon === "string" ? coupon : coupon.code || coupon.coupon_code || coupon.name;
+        return h(
+          "button",
+          {
+            class: "btn ghost",
+            type: "button",
+            onclick: async () => {
+              try {
+                await window.TebexStore.removeCoupon(token, state.basket.ident, code);
+                await refreshBasket();
+              } catch (error) {
+                toast(error.message);
+              }
+            },
+          },
+          `Remove ${code}`
+        );
+      })
+    );
+  }
+
+  function authBlock() {
+    return h(
+      "div",
+      { class: "auth-list" },
+      h("p", { class: "muted" }, "Sign in to attach this basket to your account."),
+      ...state.authProviders.map((provider) =>
+        h(
+          "a",
+          { class: "btn green", href: provider.url },
+          provider.name ? `Continue with ${provider.name}` : "Continue"
+        )
+      )
+    );
+  }
+
+  function openCart() {
+    $("drawer").classList.add("open");
+    $("drawer").setAttribute("aria-hidden", "false");
+    $("backdrop").hidden = false;
+    document.body.classList.add("lock");
+    $("close-cart").focus();
+  }
+
+  function closeCart() {
+    $("drawer").classList.remove("open");
+    $("drawer").setAttribute("aria-hidden", "true");
+    if ($("modal").hidden) {
+      $("backdrop").hidden = true;
+      document.body.classList.remove("lock");
+    }
+  }
+
+  function openModal(pkg) {
+    const card = document.querySelector(".modal-card");
+    const copy = h("div", { class: "prose" });
+    copy.innerHTML = sanitize(pkg.description);
+    const fields = variableFields(pkg);
+    card.replaceChildren(
+      art(pkg, "modal-hero"),
+      h(
+        "div",
+        { class: "modal-head" },
+        h("h2", { id: "modal-title" }, pkg.name),
+        h("button", { class: "icon-button", type: "button", onclick: closeModal }, "Close")
+      ),
+      h(
+        "div",
+        { class: "modal-body" },
+        h(
+          "div",
+          { class: "meta" },
+          h("span", { class: "pill" }, pkg.categoryName || pkg.category?.name || "Package"),
+          pkg.type === "subscription" ? h("span", { class: "pill purple" }, "Subscription") : null
+        ),
+        copy,
+        ...fields,
+        h(
+          "div",
+          { class: "price-row" },
+          h("div", { class: "price" }, money(pkg.total_price, pkg.currency)),
+          h(
+            "button",
+            {
+              class: "btn solid",
+              type: "button",
+              onclick: () => addPackage(pkg, readVariables(card)),
+            },
+            "Add to basket"
+          )
+        )
+      )
+    );
+    $("modal").hidden = false;
+    $("backdrop").hidden = false;
+    document.body.classList.add("lock");
+  }
+
+  function variableFields(pkg) {
+    return (pkg.variables || [])
+      .filter((variable) => variable && (variable.identifier || variable.name))
+      .map((variable) => {
+        const key = variable.identifier || variable.name;
+        return h(
+          "label",
+          { class: "field" },
+          h("span", {}, variable.description || variable.name || key),
+          h("input", {
+            "data-variable": key,
+            required: variable.required || variable.option === "required" ? "" : null,
+          })
+        );
+      });
+  }
+
+  function readVariables(scope) {
+    const data = {};
+    scope.querySelectorAll("[data-variable]").forEach((input) => {
+      if (input.value.trim()) data[input.getAttribute("data-variable")] = input.value.trim();
+    });
+    return data;
+  }
+
+  function closeModal() {
+    $("modal").hidden = true;
+    if (!$("drawer").classList.contains("open")) {
+      $("backdrop").hidden = true;
+      document.body.classList.remove("lock");
+    }
+  }
+
+  function returnUrl(query) {
+    const url = new URL(window.location.href);
+    url.search = query;
+    url.hash = "";
+    return url.toString();
+  }
+
+  async function ensureBasket() {
+    if (state.basket?.ident) return state.basket;
+    const payload = {
+      complete_url: returnUrl("checkout=complete"),
+      cancel_url: returnUrl("checkout=cancel"),
+      complete_auto_redirect: true,
+    };
+    if (state.username) payload.username = state.username;
+    state.basket = await window.TebexStore.createBasket(token, payload);
+    localStorage.setItem(BASKET_KEY, state.basket.ident);
+    return state.basket;
+  }
+
+  async function refreshBasket() {
+    if (!state.basket?.ident) return null;
+    state.basket = await window.TebexStore.getBasket(token, state.basket.ident);
+    renderCart();
+    return state.basket;
+  }
+
+  function requireUsername() {
+    if (!live || !state.store?.supports_usernames) return true;
+    if (state.username.trim()) return true;
+    $("identity").hidden = false;
+    $("username").focus();
+    toast("Enter your in-game username first.");
+    return false;
+  }
+
+  async function addPackage(pkg, variableData) {
+    if (!requireUsername()) return;
+    if (!live) {
+      const existing = state.previewLines.find((line) => line.ident === pkg.ident);
+      if (existing) existing.quantity += 1;
+      else state.previewLines.push({ ident: pkg.ident, quantity: 1 });
+      savePreview();
+      renderCart();
+      openCart();
+      closeModal();
+      toast(`${pkg.name} added to the basket.`);
+      return;
+    }
+    state.busy = true;
+    renderCart();
+    try {
+      await ensureBasket();
+      const payload = { package_id: pkg.ident || String(pkg.id), quantity: 1 };
+      if (variableData && Object.keys(variableData).length) payload.variable_data = variableData;
+      state.basket = await window.TebexStore.addPackage(state.basket.ident, payload);
+      renderCart();
+      openCart();
+      toast(`${pkg.name} added to the basket.`);
+      closeModal();
+    } catch (error) {
+      toast(error.message);
+      state.busy = false;
+      renderCart();
+    }
+    state.busy = false;
+  }
+
+  async function removeLine(line) {
+    if (!live) {
+      state.previewLines = state.previewLines.filter((item) => item.ident !== line.ident);
+      savePreview();
+      renderCart();
+      return;
+    }
+    try {
+      state.basket = await window.TebexStore.removePackage(state.basket.ident, lineKey(line));
+      renderCart();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function changeQty(line, quantity) {
+    if (quantity < 1) return removeLine(line);
+    if (!live) {
+      const saved = state.previewLines.find((item) => item.ident === line.ident);
+      if (saved) saved.quantity = quantity;
+      savePreview();
+      renderCart();
+      return;
+    }
+    try {
+      state.basket = await window.TebexStore.updateQuantity(state.basket.ident, lineKey(line), quantity);
+      renderCart();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function checkout() {
+    if (!live) {
+      toast("Paste your Tebex public token into js/config.js to take payment.");
+      return;
+    }
+    if (!lineCount()) {
+      toast("Add a package before checkout.");
+      return;
+    }
+    if (!requireUsername()) return;
+    state.busy = true;
+    renderCart();
+    try {
+      await ensureBasket();
+      const providers = await window.TebexStore.authLinks(token, state.basket.ident, returnUrl("auth=return"));
+      sessionStorage.setItem("chaosworks.pendingCheckout", "1");
+      if (providers.length === 1) {
+        window.location.href = providers[0].url;
+        return;
+      }
+      if (providers.length > 1) {
+        state.authProviders = providers;
+        state.busy = false;
+        renderCart();
+        return;
+      }
+      const basket = await refreshBasket();
+      window.location.href = basket.links.checkout;
+    } catch (error) {
+      state.busy = false;
+      toast(error.message);
+      renderCart();
+    }
+  }
+
+  function showPage(page) {
+    state.page = page;
+    $("store").hidden = true;
+    $("studio").hidden = true;
+    $("page-view").hidden = false;
+    $("page-title").textContent = page.title || page.name || "Page";
+    $("page-content").innerHTML = sanitize(page.content || page.html || "");
+    $("page-view").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function showStore() {
+    state.page = null;
+    $("store").hidden = false;
+    $("studio").hidden = false;
+    $("page-view").hidden = true;
+  }
+
+  function renderPages() {
+    const slot = $("page-links");
+    slot.replaceChildren(
+      ...state.pages
+        .filter((page) => !page.private)
+        .map((page) =>
+          h(
+            "a",
+            {
+              href: `#page-${page.slug || page.id}`,
+              onclick: (event) => {
+                event.preventDefault();
+                showPage(page);
+              },
+            },
+            page.title || page.name || "Page"
+          )
+        )
+    );
+  }
+
+  function bind() {
+    $("open-cart").addEventListener("click", openCart);
+    $("close-cart").addEventListener("click", closeCart);
+    $("backdrop").addEventListener("click", () => {
+      closeModal();
+      closeCart();
+    });
+    $("search").addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderStore();
+    });
+    $("username").value = state.username;
+    $("username").addEventListener("input", (event) => {
+      state.username = event.target.value.trim();
+      localStorage.setItem(USER_KEY, state.username);
+    });
+    $("menu-toggle").addEventListener("click", () => {
+      const links = $("nav-links");
+      const open = links.classList.toggle("open");
+      $("menu-toggle").setAttribute("aria-expanded", String(open));
+    });
+    document.querySelectorAll(".nav-links a").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (link.getAttribute("href")?.startsWith("#") && !link.getAttribute("href").startsWith("#page-")) showStore();
+        $("nav-links").classList.remove("open");
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+        closeCart();
+      }
+    });
+    window.addEventListener("scroll", () => {
+      $("nav").classList.toggle("scrolled", window.scrollY > 12);
+    }, { passive: true });
+    if (config.discordUrl) {
+      const link = $("discord-link");
+      link.href = config.discordUrl;
+      link.hidden = false;
+    }
+    if (config.serverUrl) {
+      const link = $("server-link");
+      link.href = config.serverUrl;
+      link.hidden = false;
+    }
+  }
+
+  function skeletons() {
+    $("grid").replaceChildren(...Array.from({ length: 6 }, () => h("div", { class: "skeleton" })));
+  }
+
+  async function boot() {
+    bind();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "complete") setBanner("good", "Payment received. Tebex will deliver this order.");
+    if (params.get("checkout") === "cancel") setBanner("bad", "Checkout was cancelled. Your basket is still here.");
+
+    if (!live) {
+      state.packages = PREVIEW;
+      $("mode-note").hidden = false;
+      $("mode-note").innerHTML = "Preview catalog. Paste your Tebex public token into <code>js/config.js</code> to load the live store. Find it under Developers, API keys. Leave the private key in the Tebex panel.";
+      renderStore();
+      renderCart();
+      return;
+    }
+
+    skeletons();
+    try {
+      const [store, categories, pages] = await Promise.all([
+        window.TebexStore.webstore(token),
+        window.TebexStore.categories(token),
+        window.TebexStore.pages(token).catch(() => []),
+      ]);
+      state.store = store;
+      state.pages = Array.isArray(pages) ? pages : [];
+      const list = Array.isArray(categories) ? categories : [];
+      state.categories = list.sort((a, b) => (a.order || 0) - (b.order || 0));
+      state.packages = state.categories.flatMap((category) =>
+        (category.packages || [])
+          .slice()
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((pkg) => ({ ...pkg, categoryName: category.name }))
+      );
+      if (store?.name) {
+        document.title = `${store.name} — Teedargyy Chaosworks`;
+        $("store-heading").textContent = store.name;
+      }
+      if (store?.platform_type) $("platform-label").textContent = store.platform_type;
+      if (store?.description) {
+        $("studio-copy").innerHTML = sanitize(store.description);
+      }
+      if (store?.supports_usernames) $("identity").hidden = false;
+      renderPages();
+      renderStore();
+
+      const saved = localStorage.getItem(BASKET_KEY);
+      if (saved) {
+        try {
+          state.basket = await window.TebexStore.getBasket(token, saved);
+        } catch {
+          localStorage.removeItem(BASKET_KEY);
+        }
+      }
+      renderCart();
+
+      if (params.get("auth") === "return" && sessionStorage.getItem("chaosworks.pendingCheckout") && state.basket?.links?.checkout) {
+        sessionStorage.removeItem("chaosworks.pendingCheckout");
+        window.location.href = state.basket.links.checkout;
+      }
+    } catch (error) {
+      $("grid").replaceChildren(h("div", { class: "empty" }, error.message));
+      toast(error.message);
+    }
+  }
+
+  boot();
+})();

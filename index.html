@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07060b" />
+    <meta
+      name="description"
+      content="Teedargyy Chaosworks Development Studio. Browse packages and check out securely with Tebex."
+    />
+    <title>Teedargyy Chaosworks — Store</title>
+    <link rel="icon" href="assets/logo-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/store.css" />
+  </head>
+  <body>
+    <a class="skip" href="#store">Skip to packages</a>
+    <div class="atmosphere" aria-hidden="true">
+      <span class="fog fog-green"></span>
+      <span class="fog fog-purple"></span>
+      <span class="grain"></span>
+    </div>
+
+    <header class="nav" id="nav">
+      <div class="nav-inner wrap">
+        <a class="brand" href="#top">
+          <span class="brand-name">Teedargyy</span>
+          <span class="brand-sub">Chaosworks</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          Menu
+        </button>
+        <nav class="nav-links" id="nav-links" aria-label="Store">
+          <a href="#store">Store</a>
+          <a href="#studio">Studio</a>
+          <span id="page-links"></span>
+          <a id="discord-link" href="#" hidden>Discord</a>
+          <a id="server-link" href="#" hidden>Server</a>
+        </nav>
+        <button class="cart-button" id="open-cart" type="button" aria-label="Open basket">
+          <span>Basket</span>
+          <strong id="cart-count">0</strong>
+        </button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner wrap" hidden></div>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-media">
+          <img class="hero-blur" src="assets/hero.png" alt="" aria-hidden="true" />
+          <img
+            class="hero-sharp"
+            src="assets/hero.png"
+            alt="Teedargyy Chaosworks logo over a neon city at night, with a crowned T and green and purple smoke"
+          />
+        </div>
+        <div class="hero-copy wrap">
+          <p class="eyebrow" id="platform-label">Development studio</p>
+          <h1 class="sr-only">Teedargyy Chaosworks</h1>
+          <p class="lede" id="hero-lede">
+            The studio counter. Pick a package, open a basket, and pay on Tebex.
+          </p>
+          <div class="hero-actions">
+            <a class="btn solid" href="#store">Enter the store</a>
+            <a class="btn ghost" href="#studio">The studio</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="store" id="store">
+        <div class="wrap">
+          <div class="store-head">
+            <div>
+              <p class="eyebrow">The counter</p>
+              <h2 id="store-heading">Packages</h2>
+            </div>
+            <label class="search">
+              <span class="sr-only">Search packages</span>
+              <input id="search" type="search" placeholder="Search the store" autocomplete="off" />
+            </label>
+          </div>
+          <p id="mode-note" class="mode-note" hidden></p>
+          <div id="identity" class="identity" hidden>
+            <label for="username">In-game username</label>
+            <input id="username" type="text" maxlength="255" placeholder="Required before a package can be added" autocomplete="username" />
+          </div>
+          <div id="chips" class="chips" role="tablist" aria-label="Categories"></div>
+          <div id="grid" class="grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="studio" id="studio">
+        <div class="wrap studio-grid">
+          <img class="studio-lockup" src="assets/logo-lockup.png" alt="Teedargyy Chaosworks Development Studio" />
+          <div>
+            <p class="eyebrow">Chaosworks</p>
+            <h2>Development studio</h2>
+            <div id="studio-copy" class="prose">
+              <p>
+                Teedargyy Chaosworks builds and sells through Tebex. This page is the storefront:
+                your categories, your prices, and a basket that checks out on Tebex.
+              </p>
+              <p>
+                Connect it by pasting the webstore public token into <code>js/config.js</code>.
+                The private key stays in the Tebex creator panel.
+              </p>
+            </div>
+            <ul class="pillars">
+              <li>
+                <strong>Your catalog</strong>
+                <span>Categories and packages load from the Tebex headless API.</span>
+              </li>
+              <li>
+                <strong>Real checkout</strong>
+                <span>Payment happens on checkout.tebex.io. Card data never touches this page.</span>
+              </li>
+              <li>
+                <strong>Studio delivery</strong>
+                <span>Commands, files, and subscriptions run from your Tebex package setup.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view wrap" id="page-view" hidden>
+        <p class="eyebrow">Page</p>
+        <h2 id="page-title"></h2>
+        <div id="page-content" class="prose"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <img src="assets/logo-mark.png" alt="" width="92" height="92" />
+        <div>
+          <p class="wordmark">Teedargyy Chaosworks</p>
+          <p class="tag">Development studio</p>
+        </div>
+        <p class="fine" id="fine-print">Secure checkout by Tebex.</p>
+      </div>
+    </footer>
+
+    <div id="backdrop" class="backdrop" hidden></div>
+    <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="cart-heading">
+      <div class="drawer-head">
+        <h2 id="cart-heading">Basket</h2>
+        <button id="close-cart" type="button">Close</button>
+      </div>
+      <div id="cart-body" class="drawer-body"></div>
+    </aside>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/tebex.js"></script>
+    <script src="js/store.js"></script>
+  </body>
+</html>
