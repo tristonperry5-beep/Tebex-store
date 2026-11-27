@@ -129,16 +129,104 @@
     toast.timer = setTimeout(() => node.classList.remove("show"), 3200);
   }
 
+  function imagesOf(pkg) {
+    const media = Array.isArray(pkg.media) ? pkg.media : [];
+    const urls = media
+      .filter((item) => item && typeof item.url === "string" && item.url && item.type !== "video")
+      .sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)))
+      .map((item) => item.url);
+    const unique = [...new Set(urls)];
+    if (unique.length) return unique;
+    return pkg.image ? [pkg.image] : [];
+  }
+
   function imageOf(pkg) {
-    if (pkg.image) return pkg.image;
-    const media = (pkg.media || []).find((item) => item.primary) || (pkg.media || [])[0];
-    return media?.url || "";
+    return imagesOf(pkg)[0] || "";
   }
 
   function art(pkg, className) {
-    const src = imageOf(pkg);
+    const urls = imagesOf(pkg);
     const frame = h("div", { class: className || "card-art" });
-    if (src) frame.append(h("img", { class: "cover", src, alt: "", decoding: "async" }));
+    if (!urls.length) return frame;
+    if (urls.length === 1) {
+      frame.append(h("img", { class: "cover", src: urls[0], alt: "", decoding: "async" }));
+      return frame;
+    }
+
+    frame.classList.add("gallery");
+    const track = h("div", { class: "gallery-track" });
+    urls.forEach((url, imageIndex) => {
+      track.append(
+        h("img", {
+          class: "cover",
+          src: url,
+          alt: "",
+          decoding: "async",
+          loading: imageIndex === 0 ? "eager" : "lazy",
+        })
+      );
+    });
+    let index = 0;
+    const count = h("span", { class: "gallery-count" }, `1 / ${urls.length}`);
+    const place = () => {
+      const width = frame.getBoundingClientRect().width;
+      if (!width) return;
+      track.querySelectorAll("img").forEach((image) => {
+        image.style.width = `${width}px`;
+        image.style.flexBasis = `${width}px`;
+      });
+      track.style.transform = `translate3d(${-index * width}px, 0, 0)`;
+    };
+    const show = (next) => {
+      index = (next + urls.length) % urls.length;
+      count.textContent = `${index + 1} / ${urls.length}`;
+      place();
+    };
+    const previous = h(
+      "button",
+      {
+        class: "gallery-arrow prev",
+        type: "button",
+        "aria-label": "Previous image",
+        onclick: (event) => {
+          event.stopPropagation();
+          show(index - 1);
+        },
+      },
+      "‹"
+    );
+    const next = h(
+      "button",
+      {
+        class: "gallery-arrow next",
+        type: "button",
+        "aria-label": "Next image",
+        onclick: (event) => {
+          event.stopPropagation();
+          show(index + 1);
+        },
+      },
+      "›"
+    );
+    let startX = null;
+    frame.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".gallery-arrow")) return;
+      startX = event.clientX;
+    });
+    frame.addEventListener("pointerup", (event) => {
+      if (startX == null) return;
+      const delta = event.clientX - startX;
+      startX = null;
+      if (Math.abs(delta) < 36) return;
+      show(index + (delta < 0 ? 1 : -1));
+    });
+    frame.append(track, previous, next, count);
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(() => place());
+      observer.observe(frame);
+    } else {
+      requestAnimationFrame(place);
+    }
     return frame;
   }
 
