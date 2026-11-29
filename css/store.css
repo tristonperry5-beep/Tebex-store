@@ -553,7 +553,79 @@ a { color: inherit; }
   color: var(--muted);
 }
 
-.studio { padding: 20px 0 80px; }
+.studio { padding: 20px 0 48px; }
+.team { padding: 12px 0 80px; }
+.team h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: 0.03em;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 380px));
+  gap: 16px;
+  margin-top: 22px;
+}
+.team-card {
+  position: relative;
+  padding: 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 16, 34, 0.92), rgba(8, 7, 12, 0.94));
+  border: 1px solid rgba(231, 197, 110, 0.28);
+  box-shadow: var(--shadow);
+}
+.team-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--green), var(--purple), var(--gold));
+}
+.team-logo {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#09070e, #09070e) padding-box,
+    linear-gradient(140deg, #f3dd9a, #8d6a2e 42%, #c45bff) border-box;
+  border: 2px solid transparent;
+}
+.team-logo img { width: 100%; height: 100%; object-fit: cover; }
+.team-logo span {
+  font-family: var(--serif);
+  color: var(--gold-2);
+  letter-spacing: 0.08em;
+  font-size: 1.2rem;
+}
+.team-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+}
+.team-role {
+  margin: 6px 0 12px;
+  color: var(--green);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+.team-about { margin: 0 0 16px; color: var(--muted); }
+.team-facts { margin: 0; display: grid; gap: 12px; }
+.team-facts dt {
+  color: var(--gold-2);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.team-facts dd { margin: 2px 0 0; }
 .studio-grid { align-items: center; }
 .gold-frame {
   justify-self: center;
@@ -630,7 +702,7 @@ a { color: inherit; }
 .pillars span { color: var(--muted); }
 
 .page-view { padding: 20px 0 80px; }
-.page-view[hidden], .banner[hidden], .identity[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
+.page-view[hidden], .banner[hidden], .identity[hidden], .team[hidden], #team-link[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
   display: none;
 }
 

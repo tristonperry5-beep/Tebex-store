@@ -763,6 +763,7 @@
     state.page = page;
     $("store").hidden = true;
     $("studio").hidden = true;
+    $("team").hidden = true;
     $("page-view").hidden = false;
     $("page-title").textContent = page.title || page.name || "Page";
     $("page-content").innerHTML = sanitize(page.content || page.html || "");
@@ -773,7 +774,61 @@
     state.page = null;
     $("store").hidden = false;
     $("studio").hidden = false;
+    $("team").hidden = !hasTeam();
     $("page-view").hidden = true;
+  }
+
+  function hasTeam() {
+    return Array.isArray(config.team) && config.team.some((person) => person && person.name);
+  }
+
+  function renderTeam() {
+    const section = $("team");
+    const link = $("team-link");
+    const people = (config.team || []).filter((person) => person && person.name);
+    if (!people.length) {
+      section.hidden = true;
+      link.hidden = true;
+      return;
+    }
+    link.hidden = false;
+    section.hidden = false;
+    $("team-grid").replaceChildren(
+      ...people.map((person) => {
+        const logo = h("div", { class: "team-logo" });
+        if (person.logo) {
+          logo.append(h("img", { src: person.logo, alt: "", decoding: "async" }));
+        } else {
+          const initials = String(person.name)
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0] || "")
+            .join("")
+            .toUpperCase();
+          logo.append(h("span", {}, initials || "CW"));
+        }
+        const facts = [
+          ["Interests", person.interests],
+          ["Favourite build", person.favorite],
+          ["Specialities", person.specialties],
+        ].filter(([, value]) => value);
+        return h(
+          "article",
+          { class: "team-card" },
+          logo,
+          h("h3", {}, person.name),
+          person.role ? h("p", { class: "team-role" }, person.role) : null,
+          person.about ? h("p", { class: "team-about" }, person.about) : null,
+          facts.length
+            ? h(
+                "dl",
+                { class: "team-facts" },
+                ...facts.flatMap(([label, value]) => [h("dt", {}, label), h("dd", {}, value)])
+              )
+            : null
+        );
+      })
+    );
   }
 
   function renderPages() {
@@ -874,6 +929,7 @@
 
   async function boot() {
     bind();
+    renderTeam();
     const params = new URLSearchParams(window.location.search);
     if (params.get("checkout") === "complete") setBanner("good", "Payment received. Tebex will deliver this order.");
     if (params.get("checkout") === "cancel") setBanner("bad", "Checkout was cancelled. Your basket is still here.");

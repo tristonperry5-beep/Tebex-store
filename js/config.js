@@ -6,4 +6,18 @@ window.CHAOSWORKS = {
   discordUrl: "https://discord.gg/TNQyCwhDa",
   serverUrl: "",
   docsUrl: "",
+  /* One object per developer. Copy a block to add another person.
+     logo is a file path, for example "assets/team/triston.png".
+     Leave logo as "" to show their initials instead. */
+  team: [
+    {
+      name: "Developer",
+      role: "FiveM developer",
+      logo: "",
+      about: "Write a short bit about this person.",
+      interests: "What they enjoy away from the keyboard.",
+      favorite: "The script they are proudest of.",
+      specialties: "Vehicles, clothing, scripts",
+    },
+  ],
 };
