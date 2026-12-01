@@ -80,6 +80,29 @@
     return `${text.slice(0, limit).trim()}…`;
   }
 
+  const ABOUT_HTML = [
+    "<p>Chaosworks Development is Teedargyy and SyreX.</p>",
+    "<p>We build high-quality, immersive assets for FiveM servers: scripts, vehicles, clothing, and bespoke work for communities that want to stand out.</p>",
+    "<p>Browse the store, sign in with CFX, and check out on Tebex. Free and paid assets are delivered to your Cfx.re account. If you need help installing something, or you want a custom build, join the Discord and talk to us there.</p>",
+    "<p>The team page has a bit more about each of us.</p>",
+  ].join("");
+
+  const TERMS_HTML = [
+    "<p>By buying or downloading from Chaosworks Development you agree to the following.</p>",
+    "<h3>Delivery</h3>",
+    "<p>Sign in with CFX before checkout. Assets are delivered to that Cfx.re account through Tebex.</p>",
+    "<h3>Licence</h3>",
+    "<p>You may use the asset on servers you own or run. You may not resell, reupload, leak, or claim the files as your own. Editing the config for your own server is fine.</p>",
+    "<h3>Support</h3>",
+    '<p>Install steps come with the download. If you get stuck, open a ticket on our Discord: <a href="https://discord.gg/TNQyCwhDa">discord.gg/TNQyCwhDa</a></p>',
+    "<h3>Refunds</h3>",
+    "<p>Free packages have nothing to refund. Paid digital goods are not refunded once they have been delivered to your Cfx.re account. If a script will not start, contact us on Discord and we will help you get it running.</p>",
+  ].join("");
+
+  function isPlaceholder(html) {
+    return /this is a custom page which you can add your own content/i.test(String(html || ""));
+  }
+
   function sanitize(html) {
     const allowed = new Set(["P", "BR", "UL", "OL", "LI", "STRONG", "EM", "B", "I", "A", "H2", "H3", "H4", "BLOCKQUOTE"]);
     const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -931,6 +954,8 @@
               onclick: (event) => {
                 event.preventDefault();
                 showPage(page);
+                $("nav-links").classList.remove("open");
+                $("menu-toggle").setAttribute("aria-expanded", "false");
               },
             },
             page.title || page.name || "Page"
@@ -1053,8 +1078,16 @@
         $("store-heading").textContent = store.name;
       }
       if (store?.platform_type) $("platform-label").textContent = store.platform_type;
-      if (store?.description) {
+      if (store?.description && !isPlaceholder(store.description)) {
         $("studio-copy").innerHTML = sanitize(store.description);
+      }
+      state.pages = state.pages.map((page) => {
+        const slug = String(page.slug || page.title || "").toLowerCase();
+        if (slug === "about" && isPlaceholder(page.content)) return { ...page, content: ABOUT_HTML };
+        return page;
+      });
+      if (!state.pages.some((page) => /terms/i.test(`${page.slug || ""} ${page.title || ""}`))) {
+        state.pages.push({ id: "local-terms", slug: "terms", title: "Terms", content: TERMS_HTML });
       }
       renderPages();
       renderStore();
