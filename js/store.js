@@ -87,18 +87,6 @@
     "<p>The team page has a bit more about each of us.</p>",
   ].join("");
 
-  const TERMS_HTML = [
-    "<p>By buying or downloading from Chaosworks Development you agree to the following.</p>",
-    "<h3>Delivery</h3>",
-    "<p>Sign in with CFX before checkout. Assets are delivered to that Cfx.re account through Tebex.</p>",
-    "<h3>Licence</h3>",
-    "<p>You may use the asset on servers you own or run. You may not resell, reupload, leak, or claim the files as your own. Editing the config for your own server is fine.</p>",
-    "<h3>Support</h3>",
-    '<p>Install steps come with the download. If you get stuck, open a ticket on our Discord: <a href="https://discord.gg/TNQyCwhDa">discord.gg/TNQyCwhDa</a></p>',
-    "<h3>Refunds</h3>",
-    "<p>Free packages have nothing to refund. Paid digital goods are not refunded once they have been delivered to your Cfx.re account. If a script will not start, contact us on Discord and we will help you get it running.</p>",
-  ].join("");
-
   function isPlaceholder(html) {
     return /this is a custom page which you can add your own content/i.test(String(html || ""));
   }
@@ -798,13 +786,17 @@
     return raw;
   }
 
+  function isTerms(name) {
+    return String(name || "").replace(/^page-/, "").toLowerCase() === "terms";
+  }
+
   function closeMenu() {
     $("nav-links").classList.remove("open");
     $("menu-toggle").setAttribute("aria-expanded", "false");
   }
 
   function paintView(name) {
-    const page = findPage(name);
+    const page = isTerms(name) ? null : findPage(name);
     const visible = { top: false, store: false, studio: false, team: false, cinematics: false, "page-view": false };
     state.page = null;
     let current = "store";
@@ -842,11 +834,13 @@
   }
 
   function applyRoute() {
-    paintView(routeName());
+    const name = routeName();
+    paintView(name);
     closeMenu();
     if (location.hash === "#store" || location.hash === "#top") {
       history.replaceState(null, "", `${location.pathname}${location.search}`);
     }
+    if (isTerms(name)) scrollFor(name);
   }
 
   function go(name) {
@@ -858,7 +852,12 @@
     if (next !== current) history.pushState(null, "", next);
     paintView(view);
     closeMenu();
-    window.scrollTo(0, 0);
+    scrollFor(view);
+  }
+
+  function scrollFor(name) {
+    if (isTerms(name)) $("store-terms")?.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
   }
 
   function hasTeam() {
@@ -1036,15 +1035,16 @@
       const href = link.getAttribute("href") || "";
       if (!href.startsWith("#") || href === "#") return;
       const id = decodeURIComponent(href.slice(1)).toLowerCase();
-      const known = id === "top" || id === "store" || id === "studio" || id === "team" || id === "cinematics" || id.startsWith("page-") || findPage(id);
+      const known = id === "top" || id === "store" || id === "studio" || id === "team" || id === "cinematics" || id === "terms" || id.startsWith("page-") || findPage(id);
       if (!known) return;
       event.preventDefault();
       go(id);
     });
     window.addEventListener("popstate", () => {
-      paintView(routeName());
+      const name = routeName();
+      paintView(name);
       closeMenu();
-      window.scrollTo(0, 0);
+      scrollFor(name);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
@@ -1139,14 +1139,13 @@
       if (store?.description && !isPlaceholder(store.description)) {
         $("studio-copy").innerHTML = sanitize(store.description);
       }
-      state.pages = state.pages.map((page) => {
-        const slug = String(page.slug || page.title || "").toLowerCase();
-        if (slug === "about" && isPlaceholder(page.content)) return { ...page, content: ABOUT_HTML };
-        return page;
-      });
-      if (!state.pages.some((page) => /terms/i.test(`${page.slug || ""} ${page.title || ""}`))) {
-        state.pages.push({ id: "local-terms", slug: "terms", title: "Terms", content: TERMS_HTML });
-      }
+      state.pages = state.pages
+        .filter((page) => !/terms/i.test(`${page.slug || ""} ${page.title || ""}`))
+        .map((page) => {
+          const slug = String(page.slug || page.title || "").toLowerCase();
+          if (slug === "about" && isPlaceholder(page.content)) return { ...page, content: ABOUT_HTML };
+          return page;
+        });
       renderPages();
       renderStore();
       applyRoute();

@@ -356,6 +356,12 @@ a { color: inherit; }
 .btn.full { width: 100%; }
 
 .store { padding: 28px 0 72px; }
+.store-terms {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(231, 197, 110, 0.18);
+  scroll-margin-top: 96px;
+}
 .store-head, .studio-grid {
   display: grid;
   grid-template-columns: 1.4fr 0.8fr;
