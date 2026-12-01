@@ -782,25 +782,83 @@
     }
   }
 
-  function showPage(page) {
-    state.page = page;
-    $("store").hidden = true;
-    $("studio").hidden = true;
-    $("team").hidden = true;
-    $("cinematics").hidden = true;
-    $("page-view").hidden = false;
-    $("page-title").textContent = page.title || page.name || "Page";
-    $("page-content").innerHTML = sanitize(page.content || page.html || "");
-    $("page-view").scrollIntoView({ behavior: "smooth" });
+  function pageSlug(page) {
+    return String(page.slug || page.id || "").toLowerCase();
   }
 
-  function showStore() {
+  function findPage(name) {
+    const key = String(name || "").replace(/^page-/, "").toLowerCase();
+    if (!key) return null;
+    return state.pages.find((page) => !page.private && (pageSlug(page) === key || String(page.title || "").toLowerCase() === key)) || null;
+  }
+
+  function routeName() {
+    const raw = decodeURIComponent(location.hash.replace(/^#/, "")).replace(/^page-/, "").toLowerCase();
+    if (!raw || raw === "top" || raw === "store") return "store";
+    return raw;
+  }
+
+  function closeMenu() {
+    $("nav-links").classList.remove("open");
+    $("menu-toggle").setAttribute("aria-expanded", "false");
+  }
+
+  function paintView(name) {
+    const page = findPage(name);
+    const visible = { top: false, store: false, studio: false, team: false, cinematics: false, "page-view": false };
     state.page = null;
-    $("store").hidden = false;
-    $("studio").hidden = false;
-    $("team").hidden = !hasTeam();
-    $("cinematics").hidden = !hasCinematics();
-    $("page-view").hidden = true;
+    let current = "store";
+    if (page) {
+      current = pageSlug(page);
+      state.page = page;
+      visible["page-view"] = true;
+      $("page-title").textContent = page.title || page.name || "Page";
+      $("page-content").innerHTML = sanitize(page.content || page.html || "");
+    } else if (name === "studio") {
+      current = "studio";
+      visible.studio = true;
+    } else if (name === "team" && hasTeam()) {
+      current = "team";
+      visible.team = true;
+    } else if (name === "cinematics" && hasCinematics()) {
+      current = "cinematics";
+      visible.cinematics = true;
+    } else {
+      visible.top = true;
+      visible.store = true;
+    }
+    Object.entries(visible).forEach(([id, on]) => {
+      const node = $(id);
+      if (node) node.hidden = !on;
+    });
+    document.querySelectorAll(".nav-links a").forEach((link) => {
+      if (link.target === "_blank") return;
+      const href = decodeURIComponent((link.getAttribute("href") || "").replace(/^#page-/, "#")).replace(/^#/, "").toLowerCase();
+      const match = current === "store" ? href === "store" || href === "top" : href === current;
+      if (match) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    state.view = current;
+  }
+
+  function applyRoute() {
+    paintView(routeName());
+    closeMenu();
+    if (location.hash === "#store" || location.hash === "#top") {
+      history.replaceState(null, "", `${location.pathname}${location.search}`);
+    }
+  }
+
+  function go(name) {
+    const key = String(name || "store").replace(/^#/, "").replace(/^page-/, "").toLowerCase();
+    const view = !key || key === "top" || key === "store" ? "store" : key;
+    const nextHash = view === "store" ? "" : `#${view}`;
+    const next = `${location.pathname}${location.search}${nextHash}`;
+    const current = `${location.pathname}${location.search}${location.hash}`;
+    if (next !== current) history.pushState(null, "", next);
+    paintView(view);
+    closeMenu();
+    window.scrollTo(0, 0);
   }
 
   function hasTeam() {
@@ -808,16 +866,13 @@
   }
 
   function renderTeam() {
-    const section = $("team");
     const link = $("team-link");
     const people = (config.team || []).filter((person) => person && person.name);
     if (!people.length) {
-      section.hidden = true;
       link.hidden = true;
       return;
     }
     link.hidden = false;
-    section.hidden = false;
     $("team-grid").replaceChildren(
       ...people.map((person) => {
         const logo = h("div", { class: "team-logo" });
@@ -918,16 +973,13 @@
   }
 
   function renderCinematics() {
-    const section = $("cinematics");
     const link = $("cinematics-link");
     const films = (config.cinematics || []).filter((film) => film && (film.title || film.url));
     if (!films.length) {
-      section.hidden = true;
       link.hidden = true;
       return;
     }
     link.hidden = false;
-    section.hidden = false;
     $("cinema-grid").replaceChildren(
       ...films.map((film) =>
         h(
@@ -950,13 +1002,7 @@
           h(
             "a",
             {
-              href: `#page-${page.slug || page.id}`,
-              onclick: (event) => {
-                event.preventDefault();
-                showPage(page);
-                $("nav-links").classList.remove("open");
-                $("menu-toggle").setAttribute("aria-expanded", "false");
-              },
+              href: `#${page.slug || page.id}`,
             },
             page.title || page.name || "Page"
           )
@@ -984,11 +1030,21 @@
       const open = links.classList.toggle("open");
       $("menu-toggle").setAttribute("aria-expanded", String(open));
     });
-    document.querySelectorAll(".nav-links a").forEach((link) => {
-      link.addEventListener("click", () => {
-        if (link.getAttribute("href")?.startsWith("#") && !link.getAttribute("href").startsWith("#page-")) showStore();
-        $("nav-links").classList.remove("open");
-      });
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link || link.target === "_blank") return;
+      const href = link.getAttribute("href") || "";
+      if (!href.startsWith("#") || href === "#") return;
+      const id = decodeURIComponent(href.slice(1)).toLowerCase();
+      const known = id === "top" || id === "store" || id === "studio" || id === "team" || id === "cinematics" || id.startsWith("page-") || findPage(id);
+      if (!known) return;
+      event.preventDefault();
+      go(id);
+    });
+    window.addEventListener("popstate", () => {
+      paintView(routeName());
+      closeMenu();
+      window.scrollTo(0, 0);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
@@ -1043,6 +1099,7 @@
     bind();
     renderTeam();
     renderCinematics();
+    applyRoute();
     const params = new URLSearchParams(window.location.search);
     if (params.get("checkout") === "complete") setBanner("good", "Payment received. Tebex will deliver this order.");
     if (params.get("checkout") === "cancel") setBanner("bad", "Checkout was cancelled. Your basket is still here.");
@@ -1053,6 +1110,7 @@
       $("mode-note").innerHTML = "Preview catalog. Paste your Tebex public token into <code>js/config.js</code> to load the live store. Find it under Developers, API keys. Leave the private key in the Tebex panel.";
       renderStore();
       renderCart();
+      applyRoute();
       return;
     }
 
@@ -1091,6 +1149,7 @@
       }
       renderPages();
       renderStore();
+      applyRoute();
 
       const saved = localStorage.getItem(BASKET_KEY);
       if (saved) {

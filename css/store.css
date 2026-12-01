@@ -127,7 +127,9 @@ a { color: inherit; }
   font-size: 0.78rem;
   color: var(--gold-2);
 }
-.nav-links a:hover { color: var(--green); }
+#page-links { display: contents; }
+.nav-links a:hover,
+.nav-links a[aria-current="page"] { color: var(--green); }
 .menu-toggle { display: none; }
 
 .cart-button, .docs-button, .discord-icon, .menu-toggle, .btn, .chip, .drawer-head button, .icon-button, .qty button, .gallery-arrow, .cinema-play {
@@ -833,7 +835,7 @@ a { color: inherit; }
 .pillars span { color: var(--muted); }
 
 .page-view { padding: 20px 0 80px; }
-.page-view[hidden], .banner[hidden], .identity[hidden], .team[hidden], .cinema[hidden], #team-link[hidden], #cinematics-link[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
+.page-view[hidden], #top[hidden], #store[hidden], #studio[hidden], .banner[hidden], .identity[hidden], .team[hidden], .cinema[hidden], #team-link[hidden], #cinematics-link[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
   display: none;
 }
 
