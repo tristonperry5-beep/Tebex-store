@@ -15,11 +15,11 @@ window.CHAOSWORKS = {
     name: "Teedargyy",
     role: "FiveM Developer",
     logo: "assets/team/triston.png",
-    about: "Teedargyy loves to overthink ideas and turn them into creative, unique FiveM concepts. He enjoys finding new ways to make systems stand out and is always experimenting with fresh ideas.",
+    about: "A creative FiveM developer who loves overthinking ideas and turning them into unique systems. Always experimenting with new concepts and finding solutions to tricky bugs.",
     interests: "Football, scenic views, food and gaming.",
-    favorite: "His Mystery Blueprint System,  a creative script he may release one day.",
+    favorite: "Mystery Blueprint System, a creative script he may release one day.",
     specialties: "Creative scripts, troubleshooting and bug fixing.",
-  },
+  }
   {
     name: "SyreX",
     role: "Lead Developer",
@@ -34,9 +34,9 @@ window.CHAOSWORKS = {
      url can be a YouTube link or a video file such as "assets/cinematics/reel.mp4". */
   cinematics: [
     {
-      title: "Cinematic title",
-      text: "A short line about this film.",
-      url: "",
+      title: "Gabbo Cinematics",
+      text: "Cinematic Preview.",
+      url: "https://www.youtube.com/watch?v=dB1XgBY50Fc",
     },
   ],
 };
