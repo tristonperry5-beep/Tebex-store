@@ -764,6 +764,7 @@
     $("store").hidden = true;
     $("studio").hidden = true;
     $("team").hidden = true;
+    $("cinematics").hidden = true;
     $("page-view").hidden = false;
     $("page-title").textContent = page.title || page.name || "Page";
     $("page-content").innerHTML = sanitize(page.content || page.html || "");
@@ -775,6 +776,7 @@
     $("store").hidden = false;
     $("studio").hidden = false;
     $("team").hidden = !hasTeam();
+    $("cinematics").hidden = !hasCinematics();
     $("page-view").hidden = true;
   }
 
@@ -828,6 +830,74 @@
             : null
         );
       })
+    );
+  }
+
+  function hasCinematics() {
+    return Array.isArray(config.cinematics) && config.cinematics.some((film) => film && (film.title || film.url));
+  }
+
+  function youtubeId(url) {
+    try {
+      const parsed = new URL(url, window.location.href);
+      if (parsed.hostname === "youtu.be") return parsed.pathname.slice(1).split("/")[0];
+      if (parsed.hostname.endsWith("youtube.com")) {
+        if (parsed.pathname.startsWith("/embed/")) return parsed.pathname.split("/")[2];
+        if (parsed.pathname.startsWith("/shorts/")) return parsed.pathname.split("/")[2];
+        return parsed.searchParams.get("v") || "";
+      }
+    } catch {
+      return "";
+    }
+    return "";
+  }
+
+  function cinemaFrame(film) {
+    const frame = h("div", { class: "cinema-frame" });
+    const url = String(film.url || "").trim();
+    const videoId = url ? youtubeId(url) : "";
+    if (videoId) {
+      frame.append(
+        h("iframe", {
+          src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`,
+          title: film.title || "Cinematic",
+          loading: "lazy",
+          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+          allowfullscreen: "",
+        })
+      );
+    } else if (/\.(mp4|webm)$/i.test(url)) {
+      frame.append(h("video", { src: url, controls: "", playsinline: "", preload: "metadata" }));
+    } else if (film.image) {
+      frame.append(h("img", { src: film.image, alt: "", decoding: "async" }));
+    } else {
+      frame.classList.add("is-empty");
+      frame.append(h("span", {}, "Play"));
+    }
+    return frame;
+  }
+
+  function renderCinematics() {
+    const section = $("cinematics");
+    const link = $("cinematics-link");
+    const films = (config.cinematics || []).filter((film) => film && (film.title || film.url));
+    if (!films.length) {
+      section.hidden = true;
+      link.hidden = true;
+      return;
+    }
+    link.hidden = false;
+    section.hidden = false;
+    $("cinema-grid").replaceChildren(
+      ...films.map((film) =>
+        h(
+          "article",
+          { class: "cinema-card" },
+          cinemaFrame(film),
+          film.title ? h("h3", {}, film.title) : null,
+          film.text ? h("p", {}, film.text) : null
+        )
+      )
     );
   }
 
@@ -930,6 +1000,7 @@
   async function boot() {
     bind();
     renderTeam();
+    renderCinematics();
     const params = new URLSearchParams(window.location.search);
     if (params.get("checkout") === "complete") setBanner("good", "Payment received. Tebex will deliver this order.");
     if (params.get("checkout") === "cancel") setBanner("bad", "Checkout was cancelled. Your basket is still here.");

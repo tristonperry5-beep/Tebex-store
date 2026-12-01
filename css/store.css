@@ -554,7 +554,7 @@ a { color: inherit; }
 }
 
 .studio { padding: 20px 0 48px; }
-.team { padding: 12px 0 80px; }
+.team { padding: 12px 0 48px; }
 .team h2 {
   margin: 0;
   font-family: var(--serif);
@@ -626,6 +626,77 @@ a { color: inherit; }
   text-transform: uppercase;
 }
 .team-facts dd { margin: 2px 0 0; }
+
+.cinema { padding: 12px 0 80px; }
+.cinema h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: 0.03em;
+}
+.cinema-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.cinema-card {
+  position: relative;
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 16, 34, 0.92), rgba(8, 7, 12, 0.94));
+  border: 1px solid rgba(231, 197, 110, 0.28);
+  box-shadow: var(--shadow);
+}
+.cinema-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--green), var(--purple), var(--gold));
+}
+.cinema-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(57, 255, 20, 0.22), transparent 46%),
+    radial-gradient(circle at 70% 60%, rgba(176, 38, 255, 0.28), transparent 48%),
+    #09070e;
+}
+.cinema-frame iframe,
+.cinema-frame video,
+.cinema-frame img {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  display: block;
+}
+.cinema-frame.is-empty {
+  display: grid;
+  place-items: center;
+}
+.cinema-frame.is-empty span {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--gold-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.cinema-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+}
+.cinema-card p { margin: 8px 0 0; color: var(--muted); }
 .studio-grid { align-items: center; }
 .gold-frame {
   justify-self: center;
@@ -702,7 +773,7 @@ a { color: inherit; }
 .pillars span { color: var(--muted); }
 
 .page-view { padding: 20px 0 80px; }
-.page-view[hidden], .banner[hidden], .identity[hidden], .team[hidden], #team-link[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
+.page-view[hidden], .banner[hidden], .identity[hidden], .team[hidden], .cinema[hidden], #team-link[hidden], #cinematics-link[hidden], #discord-link[hidden], #server-link[hidden], .modal[hidden], .backdrop[hidden] {
   display: none;
 }
 

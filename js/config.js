@@ -20,4 +20,13 @@ window.CHAOSWORKS = {
       specialties: "Vehicles, clothing, scripts",
     },
   ],
+  /* One object per film. Copy a block to add another.
+     url can be a YouTube link or a video file such as "assets/cinematics/reel.mp4". */
+  cinematics: [
+    {
+      title: "Cinematic title",
+      text: "A short line about this film.",
+      url: "",
+    },
+  ],
 };
