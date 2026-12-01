@@ -19,7 +19,7 @@ window.CHAOSWORKS = {
     interests: "Football, scenic views, food and gaming.",
     favorite: "Mystery Blueprint System, a creative script he may release one day.",
     specialties: "Creative scripts, troubleshooting and bug fixing.",
-  }
+  },
   {
     name: "SyreX",
     role: "Lead Developer",
