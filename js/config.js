@@ -17,7 +17,7 @@ window.CHAOSWORKS = {
     logo: "assets/team/triston.png",
     about: "Teedargyy loves to overthink ideas and turn them into creative, unique FiveM concepts. He enjoys finding new ways to make systems stand out and is always experimenting with fresh ideas.",
     interests: "Football, scenic views, food and gaming.",
-    favorite: "His Mystery Blueprint System — a creative script he may release one day.",
+    favorite: "His Mystery Blueprint System,  a creative script he may release one day.",
     specialties: "Creative scripts, troubleshooting and bug fixing.",
   }
   {
