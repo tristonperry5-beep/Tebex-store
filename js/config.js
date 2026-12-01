@@ -23,7 +23,7 @@ window.CHAOSWORKS = {
   {
     name: "SyreX",
     role: "Lead Developer",
-    logo: "",
+    logo: "assets/syrex.png",
     about: "FiveM developer who enjoys creating unique cities and bringing ideas to life.",
     interests: "FiveM development, gaming and exploring new technologies.",
     favorite: "Custom FiveM roleplay cities with unique features.",
