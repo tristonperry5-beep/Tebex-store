@@ -234,15 +234,14 @@ a { color: inherit; }
   filter: blur(5px) saturate(1.35) brightness(0.9);
   transform: translate3d(-50%, -50%, 0) scale(32);
   pointer-events: none;
+  animation: hero-glow 32s ease-in-out infinite alternate;
 }
-.hero-sharp {
+.hero-stage {
   position: relative;
   z-index: 1;
   width: min(1180px, 90%);
-  height: auto;
-  max-height: 72vh;
-  object-fit: contain;
   margin: 72px auto 0;
+  overflow: hidden;
   --edge: 22%;
   -webkit-mask-image:
     linear-gradient(to bottom, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent),
@@ -255,11 +254,47 @@ a { color: inherit; }
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+.hero-sharp {
+  position: relative;
+  z-index: 1;
+  width: 114%;
+  max-width: none;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+  margin: 0 0 0 -7%;
+  display: block;
+  animation: hero-drift 26s ease-in-out infinite alternate;
+}
+.hero-sweep {
+  position: absolute;
+  top: 8%;
+  bottom: 12%;
+  left: 0;
+  width: 34%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.2), transparent);
+  animation: hero-sweep 16s ease-in-out infinite;
+}
+@keyframes hero-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3%, -1.4%, 0) scale(1.05); }
+}
+@keyframes hero-glow {
+  from { transform: translate3d(-50%, -50%, 0) scale(32); }
+  to { transform: translate3d(-46%, -54%, 0) scale(34); }
+}
+@keyframes hero-sweep {
+  0%, 58% { transform: translate3d(-130%, 0, 0); opacity: 0; }
+  72% { opacity: 1; }
+  100% { transform: translate3d(340%, 0, 0); opacity: 0; }
+}
 .hero-media::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(7, 6, 11, 0.5) 0, rgba(7, 6, 11, 0) 120px, rgba(7, 6, 11, 0) 92%, #07060b 100%);
 }
@@ -951,7 +986,8 @@ a { color: inherit; }
   .card.featured { grid-column: auto; }
   .footer-inner { flex-wrap: wrap; }
   .fine { margin-left: 0; }
-  .hero-sharp { width: 100%; max-height: none; margin-top: 72px; }
+  .hero-stage { width: 100%; }
+  .hero-sharp { width: 114%; max-height: none; margin: 0 0 0 -7%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
