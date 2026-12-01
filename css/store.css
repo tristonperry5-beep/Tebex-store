@@ -130,7 +130,7 @@ a { color: inherit; }
 .nav-links a:hover { color: var(--green); }
 .menu-toggle { display: none; }
 
-.cart-button, .docs-button, .discord-icon, .menu-toggle, .btn, .chip, .drawer-head button, .icon-button, .qty button, .gallery-arrow {
+.cart-button, .docs-button, .discord-icon, .menu-toggle, .btn, .chip, .drawer-head button, .icon-button, .qty button, .gallery-arrow, .cinema-play {
   cursor: pointer;
 }
 .nav-actions {
@@ -234,7 +234,6 @@ a { color: inherit; }
   filter: blur(5px) saturate(1.35) brightness(0.9);
   transform: translate3d(-50%, -50%, 0) scale(32);
   pointer-events: none;
-  animation: hero-glow 32s ease-in-out infinite alternate;
 }
 .hero-stage {
   position: relative;
@@ -280,10 +279,6 @@ a { color: inherit; }
 @keyframes hero-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(-3%, -1.4%, 0) scale(1.05); }
-}
-@keyframes hero-glow {
-  from { transform: translate3d(-50%, -50%, 0) scale(32); }
-  to { transform: translate3d(-46%, -54%, 0) scale(34); }
 }
 @keyframes hero-sweep {
   0%, 58% { transform: translate3d(-130%, 0, 0); opacity: 0; }
@@ -711,6 +706,30 @@ a { color: inherit; }
   border: 0;
   object-fit: cover;
   display: block;
+}
+.cinema-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #09070e;
+  cursor: pointer;
+}
+.cinema-play span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--gold-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(8, 6, 12, 0.72);
 }
 .cinema-frame.is-empty {
   display: grid;

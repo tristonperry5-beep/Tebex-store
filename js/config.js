@@ -7,14 +7,14 @@ window.CHAOSWORKS = {
   serverUrl: "",
   docsUrl: "",
   /* One object per developer. Copy a block to add another person.
-     logo is a file path, for example "assets/triston.png".
+     logo is a file path, for example "assets/triston.jpg".
      Leave logo as "" to show their initials instead. */
 
     team: [
   {
     name: "Teedargyy",
     role: "FiveM Developer",
-    logo: "assets/triston.png",
+      logo: "assets/triston.jpg",
     about: "A creative FiveM developer who loves overthinking ideas and turning them into unique systems. Always experimenting with new concepts and finding solutions to tricky bugs.",
     interests: "Football, scenic views, food and gaming.",
     favorite: "Mystery Blueprint System, a creative script he may release one day.",
@@ -23,7 +23,7 @@ window.CHAOSWORKS = {
   {
     name: "SyreX",
     role: "Lead Developer",
-    logo: "assets/syrex.png",
+      logo: "assets/syrex.jpg",
     about: "FiveM developer who enjoys creating unique cities and bringing ideas to life.",
     interests: "FiveM development, gaming and exploring new technologies.",
     favorite: "Custom FiveM roleplay cities with unique features.",

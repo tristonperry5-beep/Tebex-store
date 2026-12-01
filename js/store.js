@@ -799,7 +799,7 @@
       ...people.map((person) => {
         const logo = h("div", { class: "team-logo" });
         if (person.logo) {
-          logo.append(h("img", { src: person.logo, alt: "", decoding: "async" }));
+          logo.append(h("img", { src: person.logo, alt: "", decoding: "async", loading: "lazy", width: "92", height: "92" }));
         } else {
           const initials = String(person.name)
             .split(/\s+/)
@@ -857,15 +857,32 @@
     const url = String(film.url || "").trim();
     const videoId = url ? youtubeId(url) : "";
     if (videoId) {
-      frame.append(
-        h("iframe", {
-          src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`,
-          title: film.title || "Cinematic",
+      const play = h(
+        "button",
+        {
+          class: "cinema-play",
+          type: "button",
+          "aria-label": film.title ? `Play ${film.title}` : "Play cinematic",
+        },
+        h("img", {
+          src: `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
+          alt: "",
+          decoding: "async",
           loading: "lazy",
-          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-          allowfullscreen: "",
-        })
+        }),
+        h("span", {}, "Play")
       );
+      play.addEventListener("click", () => {
+        frame.replaceChildren(
+          h("iframe", {
+            src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`,
+            title: film.title || "Cinematic",
+            allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+            allowfullscreen: "",
+          })
+        );
+      });
+      frame.append(play);
     } else if (/\.(mp4|webm)$/i.test(url)) {
       frame.append(h("video", { src: url, controls: "", playsinline: "", preload: "metadata" }));
     } else if (film.image) {

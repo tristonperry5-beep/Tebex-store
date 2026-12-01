@@ -9,11 +9,11 @@
       content="Teedargyy Chaosworks Development Studio. Browse packages and check out securely with Tebex."
     />
     <title>Teedargyy Chaosworks — Store</title>
-    <link rel="icon" href="assets/logo-mark.png" />
+    <link rel="icon" href="assets/logo-mark.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Outfit:wght@400;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/store.css" />
@@ -64,12 +64,14 @@
     <main>
       <section class="hero" id="top">
         <div class="hero-media">
-          <img class="hero-blur" src="assets/hero.png" alt="" aria-hidden="true" decoding="async" />
+          <img class="hero-blur" src="assets/hero-blur.jpg" alt="" aria-hidden="true" decoding="async" fetchpriority="low" />
           <div class="hero-stage">
             <img
               class="hero-sharp"
-              src="assets/hero.png"
+              src="assets/hero.jpg"
               alt="Teedargyy Chaosworks logo over a neon city at night, with a crowned T and green and purple smoke"
+              decoding="async"
+              fetchpriority="high"
             />
           </div>
           <span class="hero-sweep" aria-hidden="true"></span>
@@ -125,7 +127,7 @@
       <section class="studio" id="studio">
         <div class="wrap studio-grid">
           <figure class="gold-frame">
-            <img class="studio-lockup" src="assets/logo-lockup.png" alt="Teedargyy Chaosworks Development Studio" />
+            <img class="studio-lockup" src="assets/logo-lockup.jpg" alt="Teedargyy Chaosworks Development Studio" decoding="async" loading="lazy" />
           </figure>
           <div>
             <p class="eyebrow">Chaosworks</p>
@@ -183,7 +185,7 @@
 
     <footer class="footer">
       <div class="wrap footer-inner">
-        <img src="assets/logo-mark.png" alt="" width="92" height="92" />
+        <img src="assets/logo-mark.jpg" alt="" width="92" height="92" decoding="async" loading="lazy" />
         <div>
           <p class="wordmark">Teedargyy Chaosworks</p>
           <p class="tag">Development studio</p>
@@ -206,8 +208,8 @@
     </div>
     <div id="toast" class="toast" role="status"></div>
 
-    <script src="js/config.js"></script>
-    <script src="js/tebex.js"></script>
-    <script src="js/store.js"></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/tebex.js" defer></script>
+    <script src="js/store.js" defer></script>
   </body>
 </html>
