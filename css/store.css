@@ -1009,8 +1009,20 @@ a { color: inherit; }
   overflow: auto;
   border-radius: 20px;
 }
-.modal-hero { height: 240px; position: relative; background: #09070e; }
-.modal-hero img.cover { width: 100%; height: 100%; object-fit: cover; }
+.modal-hero {
+  height: min(52vw, 520px);
+  max-height: 72vh;
+  position: relative;
+  background: #09070e;
+}
+.modal-hero img.cover,
+.modal-hero .gallery-track img.cover {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #09070e;
+}
+.modal-hero .gallery-track { align-items: center; }
 .modal-hero img.watermark {
   position: absolute;
   inset: 0;

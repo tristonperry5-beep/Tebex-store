@@ -155,34 +155,46 @@
     return imagesOf(pkg)[0] || "";
   }
 
+  function sizeDetails(frame, image) {
+    const width = frame.getBoundingClientRect().width || 860;
+    const ratio = image && image.naturalWidth ? image.naturalHeight / image.naturalWidth : 9 / 16;
+    const height = Math.min(Math.max(width * ratio, 220), window.innerHeight * 0.72);
+    frame.style.height = `${height}px`;
+  }
+
   function art(pkg, className) {
     const urls = imagesOf(pkg);
     const frame = h("div", { class: className || "card-art" });
+    const details = className === "modal-hero";
     if (!urls.length) return frame;
     if (urls.length === 1) {
-      frame.append(h("img", { class: "cover", src: urls[0], alt: "", decoding: "async" }));
+      const image = h("img", { class: "cover", src: urls[0], alt: "", decoding: "async" });
+      if (details) image.addEventListener("load", () => sizeDetails(frame, image));
+      frame.append(image);
       return frame;
     }
 
     frame.classList.add("gallery");
     const track = h("div", { class: "gallery-track" });
     urls.forEach((url, imageIndex) => {
-      track.append(
-        h("img", {
-          class: "cover",
-          src: url,
-          alt: "",
-          decoding: "async",
-          loading: imageIndex === 0 ? "eager" : "lazy",
-        })
-      );
+      const image = h("img", {
+        class: "cover",
+        src: url,
+        alt: "",
+        decoding: "async",
+        loading: imageIndex === 0 ? "eager" : "lazy",
+      });
+      if (details) image.addEventListener("load", () => place());
+      track.append(image);
     });
     let index = 0;
     const count = h("span", { class: "gallery-count" }, `1 / ${urls.length}`);
     const place = () => {
       const width = frame.getBoundingClientRect().width;
       if (!width) return;
-      track.querySelectorAll("img").forEach((image) => {
+      const images = track.querySelectorAll("img");
+      if (details) sizeDetails(frame, images[index]);
+      images.forEach((image) => {
         image.style.width = `${width}px`;
         image.style.flexBasis = `${width}px`;
       });
