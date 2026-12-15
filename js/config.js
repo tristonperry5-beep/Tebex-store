@@ -39,10 +39,6 @@ window.CHAOSWORKS = {
       about: "Cinematic Preview.",
       films: [
         {
-          title: "Cinematic Preview",
-          url: "https://www.youtube.com/watch?v=dB1XgBY50Fc",
-        },
-        {
           title: "Trailer PureRP",
           url: "https://www.youtube.com/watch?v=Ht-MinDZBoI",
         },
