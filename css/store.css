@@ -666,12 +666,26 @@ a { color: inherit; }
 .team-facts dd { margin: 2px 0 0; }
 
 .cinema { padding: 12px 0 80px; }
+.cinema-title {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
 .cinema h2 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 700;
   font-size: clamp(2rem, 4vw, 3.2rem);
   letter-spacing: 0.03em;
+}
+.cinema-sign {
+  margin: 0 0 6px;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gold-2);
 }
 .cinema-grid {
   display: grid;
