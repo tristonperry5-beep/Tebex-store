@@ -30,8 +30,8 @@ window.CHAOSWORKS = {
     specialties: "QBCore/Qbox, custom scripts, server optimisation, UI development, bug fixing, server setups, Discord bots and custom websites/Tebex stores. ",
   },
 ],
-  /* One person per block. Copy a whole block, including the comma, to add another filmmaker.
-     films is their work. Copy a film line, including the comma, to add another YouTube link. */
+  /* Each film is its own card. Copy a film block, including the comma, to add another.
+     title is the heading on the card. text is the line under it. Leave text as "" to hide that line. */
   cinematics: [
     {
       name: "Gabbo",

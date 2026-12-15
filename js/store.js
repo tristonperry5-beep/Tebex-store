@@ -1016,36 +1016,34 @@
     const button = h(
       "button",
       { class: "cinema-thumb", type: "button", "aria-label": `Play ${label}` },
-      picture,
-      film.title ? h("span", { class: "cinema-thumb-title" }, film.title) : null
+      picture
     );
     button.addEventListener("click", () => openCinema(film));
     return button;
   }
 
+  function allFilms() {
+    return (config.cinematics || []).flatMap((person) => filmEntries(person));
+  }
+
   function renderCinematics() {
     const link = $("cinematics-link");
-    const people = (config.cinematics || []).filter((person) => person && (person.name || person.title || filmEntries(person).length));
-    if (!people.length) {
+    const films = allFilms();
+    if (!films.length) {
       link.hidden = true;
       return;
     }
     link.hidden = false;
     $("cinema-grid").replaceChildren(
-      ...people.map((person) => {
-        const films = filmEntries(person);
-        const name = person.name || person.title || "Cinematics";
-        const about = person.about || person.text || "";
-        return h(
+      ...films.map((film) =>
+        h(
           "article",
           { class: "cinema-card" },
-          h("h3", {}, name),
-          person.role ? h("p", { class: "team-role" }, person.role) : null,
-          about ? h("p", { class: "team-about" }, about) : null,
-          films.length ? h("p", { class: "cinema-label" }, "Work") : null,
-          films.length ? h("div", { class: "cinema-work" }, ...films.map(cinemaThumb)) : null
-        );
-      })
+          cinemaThumb(film),
+          film.title ? h("h3", {}, film.title) : null,
+          film.text ? h("p", {}, film.text) : null
+        )
+      )
     );
   }
 
