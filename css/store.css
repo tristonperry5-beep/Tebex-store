@@ -602,7 +602,7 @@ a { color: inherit; }
 }
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 380px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 22px;
 }
@@ -1027,12 +1027,14 @@ a { color: inherit; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @media (max-width: 900px) {
+  .team-grid { grid-template-columns: 1fr 1fr; }
   .grid { grid-template-columns: 1fr 1fr; }
   .card.featured, .card.featured .card-layout { grid-template-columns: 1fr; display: flex; flex-direction: column; }
   .card.featured { grid-column: span 2; }
   .store-head, .studio-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
+  .team-grid { grid-template-columns: 1fr; }
   .nav-inner { gap: 8px; min-height: 72px; }
   .brand { min-width: 0; flex: 0 0 auto; }
   .brand-name { font-size: 0.78rem; letter-spacing: 0.08em; }
