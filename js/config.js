@@ -30,13 +30,43 @@ window.CHAOSWORKS = {
     specialties: "QBCore/Qbox, custom scripts, server optimisation, UI development, bug fixing, server setups, Discord bots and custom websites/Tebex stores. ",
   },
 ],
-  /* One object per film. Copy a block to add another.
-     url can be a YouTube link or a video file such as "assets/cinematics/reel.mp4". */
+  /* One person per block. Copy a whole block, including the comma, to add another filmmaker.
+     films is their work. Copy a film line, including the comma, to add another YouTube link. */
   cinematics: [
     {
-      title: "Gabbo Cinematics",
-      text: "Cinematic Preview.",
-      url: "https://www.youtube.com/watch?v=dB1XgBY50Fc",
+      name: "Gabbo",
+      role: "Cinematics",
+      about: "Cinematic Preview.",
+      films: [
+        {
+          title: "Cinematic Preview",
+          url: "https://www.youtube.com/watch?v=dB1XgBY50Fc",
+        },
+        {
+          title: "Trailer PureRP",
+          url: "https://www.youtube.com/watch?v=Ht-MinDZBoI",
+        },
+        {
+          title: "30 Days in Ramadami",
+          url: "https://www.youtube.com/watch?v=JWA8uhHWCGk",
+        },
+        {
+          title: "Lambo Edits",
+          url: "https://www.youtube.com/shorts/kX0hBTYDX7g",
+        },
+        {
+          title: "Bolingbroke Trailer",
+          url: "https://www.youtube.com/watch?v=xnFjimTyARo",
+        },
+        {
+          title: "Trailer / Screen Loading",
+          url: "https://www.youtube.com/watch?v=XV3-judoCSQ",
+        },
+        {
+          title: "Lancia Delta",
+          url: "https://www.youtube.com/watch?v=-AbVCQ49svM",
+        },
+      ],
     },
   ],
 };

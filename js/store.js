@@ -910,8 +910,19 @@
     );
   }
 
+  function filmEntries(person) {
+    if (!person) return [];
+    if (Array.isArray(person.films) && person.films.length) {
+      return person.films.filter((film) => film && String(film.url || "").trim());
+    }
+    if (String(person.url || "").trim()) {
+      return [{ title: person.title || person.name || "", url: person.url }];
+    }
+    return [];
+  }
+
   function hasCinematics() {
-    return Array.isArray(config.cinematics) && config.cinematics.some((film) => film && (film.title || film.url));
+    return Array.isArray(config.cinematics) && config.cinematics.some((person) => person && (person.name || person.title || filmEntries(person).length));
   }
 
   function youtubeId(url) {
@@ -929,66 +940,112 @@
     return "";
   }
 
-  function cinemaFrame(film) {
-    const frame = h("div", { class: "cinema-frame" });
+  function cinemaStage() {
+    let stage = $("cinema-stage");
+    if (stage) return stage;
+    stage = h(
+      "div",
+      { id: "cinema-stage", class: "cinema-stage", hidden: true },
+      h("button", { class: "cinema-stage-close", type: "button" }, "Close"),
+      h(
+        "div",
+        { class: "cinema-stage-card" },
+        h("h2", { id: "cinema-stage-title" }),
+        h("div", { class: "cinema-stage-frame" })
+      )
+    );
+    stage.addEventListener("click", (event) => {
+      if (event.target === stage || event.target.closest(".cinema-stage-close")) closeCinema();
+    });
+    document.body.append(stage);
+    return stage;
+  }
+
+  function openCinema(film) {
     const url = String(film.url || "").trim();
     const videoId = url ? youtubeId(url) : "";
+    const stage = cinemaStage();
+    const frame = stage.querySelector(".cinema-stage-frame");
+    stage.querySelector("#cinema-stage-title").textContent = film.title || "Cinematic";
     if (videoId) {
-      const play = h(
-        "button",
-        {
-          class: "cinema-play",
-          type: "button",
-          "aria-label": film.title ? `Play ${film.title}` : "Play cinematic",
-        },
+      frame.replaceChildren(
+        h("iframe", {
+          src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`,
+          title: film.title || "Cinematic",
+          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+          allowfullscreen: "",
+        })
+      );
+    } else if (/\.(mp4|webm)$/i.test(url)) {
+      frame.replaceChildren(h("video", { src: url, controls: "", autoplay: "", playsinline: "" }));
+    } else {
+      return;
+    }
+    stage.hidden = false;
+    document.body.classList.add("lock");
+    stage.querySelector(".cinema-stage-close").focus();
+  }
+
+  function closeCinema() {
+    const stage = $("cinema-stage");
+    if (!stage || stage.hidden) return;
+    stage.hidden = true;
+    stage.querySelector(".cinema-stage-frame").replaceChildren();
+    if ($("modal").hidden && !$("drawer").classList.contains("open")) document.body.classList.remove("lock");
+  }
+
+  function cinemaThumb(film) {
+    const url = String(film.url || "").trim();
+    const videoId = youtubeId(url);
+    const label = film.title || "Play cinematic";
+    const picture = h("span", { class: "cinema-shot" });
+    if (videoId) {
+      picture.append(
         h("img", {
           src: `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
           alt: "",
           decoding: "async",
           loading: "lazy",
         }),
-        h("span", {}, "Play")
+        h("span", { class: "cinema-play-mark" }, "Play")
       );
-      play.addEventListener("click", () => {
-        frame.replaceChildren(
-          h("iframe", {
-            src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`,
-            title: film.title || "Cinematic",
-            allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-            allowfullscreen: "",
-          })
-        );
-      });
-      frame.append(play);
-    } else if (/\.(mp4|webm)$/i.test(url)) {
-      frame.append(h("video", { src: url, controls: "", playsinline: "", preload: "metadata" }));
-    } else if (film.image) {
-      frame.append(h("img", { src: film.image, alt: "", decoding: "async" }));
     } else {
-      frame.classList.add("is-empty");
-      frame.append(h("span", {}, "Play"));
+      picture.classList.add("is-empty");
+      picture.append(h("span", { class: "cinema-play-mark" }, "Play"));
     }
-    return frame;
+    const button = h(
+      "button",
+      { class: "cinema-thumb", type: "button", "aria-label": `Play ${label}` },
+      picture,
+      film.title ? h("span", { class: "cinema-thumb-title" }, film.title) : null
+    );
+    button.addEventListener("click", () => openCinema(film));
+    return button;
   }
 
   function renderCinematics() {
     const link = $("cinematics-link");
-    const films = (config.cinematics || []).filter((film) => film && (film.title || film.url));
-    if (!films.length) {
+    const people = (config.cinematics || []).filter((person) => person && (person.name || person.title || filmEntries(person).length));
+    if (!people.length) {
       link.hidden = true;
       return;
     }
     link.hidden = false;
     $("cinema-grid").replaceChildren(
-      ...films.map((film) =>
-        h(
+      ...people.map((person) => {
+        const films = filmEntries(person);
+        const name = person.name || person.title || "Cinematics";
+        const about = person.about || person.text || "";
+        return h(
           "article",
           { class: "cinema-card" },
-          cinemaFrame(film),
-          film.title ? h("h3", {}, film.title) : null,
-          film.text ? h("p", {}, film.text) : null
-        )
-      )
+          h("h3", {}, name),
+          person.role ? h("p", { class: "team-role" }, person.role) : null,
+          about ? h("p", { class: "team-about" }, about) : null,
+          films.length ? h("p", { class: "cinema-label" }, "Work") : null,
+          films.length ? h("div", { class: "cinema-work" }, ...films.map(cinemaThumb)) : null
+        );
+      })
     );
   }
 
@@ -1048,6 +1105,10 @@
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
+        if ($("cinema-stage") && !$("cinema-stage").hidden) {
+          closeCinema();
+          return;
+        }
         closeModal();
         closeCart();
       }
