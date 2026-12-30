@@ -267,8 +267,11 @@
     const names = ["all", ...new Set(state.packages.map((pkg) => pkg.categoryName || pkg.category?.name || "Packages"))];
     const box = $("chips");
     box.replaceChildren(
-      ...names.map((name) =>
-        h(
+      ...names.map((name) => {
+        const count = name === "all"
+          ? state.packages.length
+          : state.packages.filter((pkg) => (pkg.categoryName || pkg.category?.name || "Packages") === name).length;
+        return h(
           "button",
           {
             class: "chip",
@@ -280,9 +283,10 @@
               renderStore();
             },
           },
-          name === "all" ? "All" : name
-        )
-      )
+          name === "all" ? "All" : name,
+          h("span", {}, String(count))
+        );
+      })
     );
   }
 
@@ -290,13 +294,22 @@
     renderChips();
     const items = visiblePackages();
     const grid = $("grid");
+    const count = $("store-count");
+    if (count && state.packages.length) {
+      const currency = state.store?.currency || items[0]?.currency || "GBP";
+      count.textContent = `${state.packages.length} works on the shelf. Prices in ${currency}.`;
+    }
     if (!items.length) {
       grid.replaceChildren(h("div", { class: "empty" }, "No packages match that search."));
       return;
     }
+    const featuredId = state.category === "all" && !state.query
+      ? (items.find((pkg) => Number(pkg.total_price) > 0) || items[0]).id
+      : null;
+    const ordered = featuredId ? [items.find((pkg) => pkg.id === featuredId), ...items.filter((pkg) => pkg.id !== featuredId)] : items;
     grid.replaceChildren(
-      ...items.map((pkg, index) => {
-        const featured = index === 0 && state.category === "all" && !state.query;
+      ...ordered.map((pkg) => {
+        const featured = pkg.id === featuredId;
         const price = h("div", { class: "price" });
         if (pkg.discount > 0) price.append(h("s", {}, money(pkg.base_price, pkg.currency)));
         price.append(money(pkg.total_price, pkg.currency));
@@ -363,8 +376,10 @@
     const lines = live ? state.basket?.packages || [] : previewBasket();
     if (!lines.length) {
       body.replaceChildren(
-        h("p", { class: "muted" }, "Your basket is empty."),
-        state.authProviders.length ? authBlock() : null
+        ...[
+          h("p", { class: "muted" }, "The basket is clear."),
+          state.authProviders.length ? authBlock() : null,
+        ].filter(Boolean)
       );
       return;
     }
@@ -420,7 +435,7 @@
         h(
           "button",
           { class: "btn solid full", type: "button", disabled: state.busy ? "" : null, onclick: checkout },
-          state.busy ? "Working…" : "Checkout"
+          state.busy ? "Working…" : "Checkout with Tebex"
         ),
       ].filter(Boolean)
     );
@@ -794,7 +809,7 @@
 
   function routeName() {
     const raw = decodeURIComponent(location.hash.replace(/^#/, "")).replace(/^page-/, "").toLowerCase();
-    if (!raw || raw === "top" || raw === "store") return "store";
+    if (!raw || raw === "top") return "top";
     return raw;
   }
 
@@ -809,36 +824,12 @@
 
   function paintView(name) {
     const page = isTerms(name) ? null : findPage(name);
-    const visible = { top: false, store: false, studio: false, team: false, cinematics: false, "page-view": false };
-    state.page = null;
-    let current = "store";
-    if (page) {
-      current = pageSlug(page);
-      state.page = page;
-      visible["page-view"] = true;
-      $("page-title").textContent = page.title || page.name || "Page";
-      $("page-content").innerHTML = sanitize(page.content || page.html || "");
-    } else if (name === "studio") {
-      current = "studio";
-      visible.studio = true;
-    } else if (name === "team" && hasTeam()) {
-      current = "team";
-      visible.team = true;
-    } else if (name === "cinematics" && hasCinematics()) {
-      current = "cinematics";
-      visible.cinematics = true;
-    } else {
-      visible.top = true;
-      visible.store = true;
-    }
-    Object.entries(visible).forEach(([id, on]) => {
-      const node = $(id);
-      if (node) node.hidden = !on;
-    });
+    const current = page ? pageSlug(page) : name === "top" ? "store" : name;
+    state.page = page;
     document.querySelectorAll(".nav-links a").forEach((link) => {
       if (link.target === "_blank") return;
       const href = decodeURIComponent((link.getAttribute("href") || "").replace(/^#page-/, "#")).replace(/^#/, "").toLowerCase();
-      const match = current === "store" ? href === "store" || href === "top" : href === current;
+      const match = current === "store" || current === "top" ? href === "store" || href === "top" : href === current;
       if (match) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
@@ -849,16 +840,13 @@
     const name = routeName();
     paintView(name);
     closeMenu();
-    if (location.hash === "#store" || location.hash === "#top") {
-      history.replaceState(null, "", `${location.pathname}${location.search}`);
-    }
-    if (isTerms(name)) scrollFor(name);
+    if (location.hash) scrollFor(name);
   }
 
   function go(name) {
-    const key = String(name || "store").replace(/^#/, "").replace(/^page-/, "").toLowerCase();
-    const view = !key || key === "top" || key === "store" ? "store" : key;
-    const nextHash = view === "store" ? "" : `#${view}`;
+    const key = String(name || "top").replace(/^#/, "").replace(/^page-/, "").toLowerCase();
+    const view = !key || key === "top" ? "top" : key;
+    const nextHash = view === "top" ? "" : `#${view}`;
     const next = `${location.pathname}${location.search}${nextHash}`;
     const current = `${location.pathname}${location.search}${location.hash}`;
     if (next !== current) history.pushState(null, "", next);
@@ -868,7 +856,14 @@
   }
 
   function scrollFor(name) {
-    if (isTerms(name)) $("store-terms")?.scrollIntoView({ block: "start" });
+    if (!name || name === "top") {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const page = findPage(name);
+    const id = page ? pageSlug(page) : name;
+    const node = document.getElementById(id);
+    if (node) node.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
   }
 
@@ -886,9 +881,9 @@
     link.hidden = false;
     $("team-grid").replaceChildren(
       ...people.map((person) => {
-        const logo = h("div", { class: "team-logo" });
+        let portrait;
         if (person.logo) {
-          logo.append(h("img", { src: person.logo, alt: "", decoding: "async", loading: "lazy", width: "92", height: "92" }));
+          portrait = h("img", { class: "team-photo", src: person.logo, alt: "", decoding: "async", loading: "lazy" });
         } else {
           const initials = String(person.name)
             .split(/\s+/)
@@ -896,7 +891,7 @@
             .map((part) => part[0] || "")
             .join("")
             .toUpperCase();
-          logo.append(h("span", {}, initials || "CW"));
+          portrait = h("div", { class: "team-logo" }, initials || "CW");
         }
         const facts = [
           ["Interests", person.interests],
@@ -906,17 +901,21 @@
         return h(
           "article",
           { class: "team-card" },
-          logo,
-          h("h3", {}, person.name),
-          person.role ? h("p", { class: "team-role" }, person.role) : null,
-          person.about ? h("p", { class: "team-about" }, person.about) : null,
-          facts.length
-            ? h(
-                "dl",
-                { class: "team-facts" },
-                ...facts.flatMap(([label, value]) => [h("dt", {}, label), h("dd", {}, value)])
-              )
-            : null
+          portrait,
+          h(
+            "div",
+            { class: "team-body" },
+            h("h3", {}, person.name),
+            person.role ? h("p", { class: "team-role" }, person.role) : null,
+            person.about ? h("p", { class: "team-about" }, person.about) : null,
+            facts.length
+              ? h(
+                  "dl",
+                  { class: "team-facts" },
+                  ...facts.flatMap(([label, value]) => [h("dt", {}, label), h("dd", {}, value)])
+                )
+              : null
+          )
         );
       })
     );
@@ -1060,19 +1059,36 @@
   }
 
   function renderPages() {
+    const pages = state.pages.filter((page) => !page.private);
     const slot = $("page-links");
     slot.replaceChildren(
-      ...state.pages
-        .filter((page) => !page.private)
-        .map((page) =>
-          h(
-            "a",
-            {
-              href: `#${page.slug || page.id}`,
-            },
-            page.title || page.name || "Page"
-          )
+      ...pages.map((page) =>
+        h(
+          "a",
+          {
+            href: `#${page.slug || page.id}`,
+          },
+          page.title || page.name || "Page"
         )
+      )
+    );
+    const host = $("page-sections");
+    if (!host) return;
+    host.replaceChildren(
+      ...pages.map((page) => {
+        const body = h("div", { class: "prose" });
+        body.innerHTML = sanitize(page.content || page.html || "");
+        return h(
+          "section",
+          { class: "page-block paper", id: pageSlug(page) || String(page.id || "") },
+          h(
+            "div",
+            { class: "wrap" },
+            h("h2", {}, page.title || page.name || "Page"),
+            body
+          )
+        );
+      })
     );
   }
 
@@ -1091,6 +1107,10 @@
       sessionStorage.removeItem(PENDING_PACKAGE_KEY);
       signInWithCfx();
     });
+    $("footer-cfx")?.addEventListener("click", () => {
+      sessionStorage.removeItem(PENDING_PACKAGE_KEY);
+      signInWithCfx();
+    });
     $("menu-toggle").addEventListener("click", () => {
       const links = $("nav-links");
       const open = links.classList.toggle("open");
@@ -1102,7 +1122,7 @@
       const href = link.getAttribute("href") || "";
       if (!href.startsWith("#") || href === "#") return;
       const id = decodeURIComponent(href.slice(1)).toLowerCase();
-      const known = id === "top" || id === "store" || id === "studio" || id === "team" || id === "cinematics" || id === "terms" || id.startsWith("page-") || findPage(id);
+      const known = id === "top" || id === "store" || id === "studio" || id === "team" || id === "cinematics" || id === "terms" || id.startsWith("page-") || Boolean(findPage(id));
       if (!known) return;
       event.preventDefault();
       go(id);
@@ -1139,31 +1159,37 @@
     }, { passive: true });
     if (config.discordUrl) {
       const link = $("discord-link");
-      link.href = config.discordUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.hidden = false;
+      if (link) {
+        link.href = config.discordUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
       const icon = $("discord-icon");
-      icon.href = config.discordUrl;
-      icon.hidden = false;
+      if (icon) icon.href = config.discordUrl;
     }
     if (config.youtubeUrl) {
+      const link = $("youtube-link");
+      if (link) {
+        link.href = config.youtubeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
       const icon = $("youtube-icon");
-      icon.href = config.youtubeUrl;
-      icon.hidden = false;
+      if (icon) icon.href = config.youtubeUrl;
     }
     if (config.serverUrl) {
       const link = $("server-link");
-      link.href = config.serverUrl;
-      link.hidden = false;
+      if (link) {
+        link.href = config.serverUrl;
+        link.hidden = false;
+      }
     }
     const docs = $("docs-link");
-    if (config.docsUrl) {
+    if (docs && config.docsUrl) {
+      docs.hidden = false;
       docs.href = config.docsUrl;
       docs.target = "_blank";
       docs.rel = "noopener noreferrer";
-    } else {
-      docs.addEventListener("click", (event) => event.preventDefault());
     }
   }
 
@@ -1207,11 +1233,8 @@
           .sort((a, b) => (a.order || 0) - (b.order || 0))
           .map((pkg) => ({ ...pkg, categoryName: category.name }))
       );
-      if (store?.name) {
-        document.title = `${store.name} — Teedargyy Chaosworks`;
-        $("store-heading").textContent = store.name;
-      }
-      if (store?.platform_type) $("platform-label").textContent = store.platform_type;
+      if (store?.name) document.title = `${store.name} — Chaosworks Development`;
+      if (store?.platform_type) $("platform-label").textContent = `${store.platform_type} studio`;
       if (store?.description && !isPlaceholder(store.description)) {
         $("studio-copy").innerHTML = sanitize(store.description);
       }

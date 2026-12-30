@@ -3,63 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#07060b" />
+    <meta name="theme-color" content="#0c0a08" />
     <meta
       name="description"
-      content="Teedargyy Chaosworks Development Studio. Browse packages and check out securely with Tebex."
+      content="Chaosworks Development. Browse packages and check out securely with Tebex."
     />
-    <title>Teedargyy Chaosworks — Store</title>
+    <title>Chaosworks Development — Store</title>
     <link rel="icon" href="assets/logo-mark.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Outfit:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Outfit:wght@400;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/store.css" />
   </head>
   <body>
     <a class="skip" href="#store">Skip to packages</a>
-    <div class="atmosphere" aria-hidden="true">
-      <span class="fog fog-green"></span>
-      <span class="fog fog-purple"></span>
-      <span class="grain"></span>
-    </div>
+    <div class="grain" aria-hidden="true"></div>
 
     <header class="nav" id="nav">
       <div class="nav-inner wrap">
         <a class="brand" href="#top">
-          <span class="brand-name">Teedargyy</span>
-          <span class="brand-sub">Chaosworks</span>
+          <img src="assets/logo-mark.jpg" alt="" width="44" height="44" />
+          <span>
+            <span class="brand-name">Chaosworks Development</span>
+            <span class="brand-sub">by teedargyy</span>
+          </span>
         </a>
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
-          Menu
-        </button>
         <nav class="nav-links" id="nav-links" aria-label="Store">
           <a href="#store">Store</a>
           <a href="#studio">Studio</a>
-          <span id="page-links"></span>
           <a id="team-link" href="#team">Team</a>
-          <a id="discord-link" href="#" hidden>Discord</a>
           <a id="cinematics-link" href="#cinematics">Cinematics</a>
+          <span id="page-links"></span>
+          <a href="#terms">Terms</a>
+          <a class="nav-social" id="discord-link" href="https://discord.gg/Nb7AfuPkvp" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a class="nav-social" id="youtube-link" href="https://www.youtube.com/@chaosworksdev" target="_blank" rel="noopener noreferrer">YouTube</a>
           <a id="server-link" href="#" hidden>Server</a>
         </nav>
         <div class="nav-actions">
-          <a class="docs-button" id="docs-link" href="#">Docs</a>
-          <button class="cart-button" id="open-cart" type="button" aria-label="Open basket">
-            <span>Basket</span>
-            <strong id="cart-count">0</strong>
-          </button>
-          <a class="discord-icon" id="discord-icon" href="https://discord.gg/TNQyCwhDa" target="_blank" rel="noopener noreferrer" aria-label="Open Discord">
+          <a class="docs-button" id="docs-link" href="#" hidden>Docs</a>
+          <a class="icon-link" id="discord-icon" href="https://discord.gg/Nb7AfuPkvp" target="_blank" rel="noopener noreferrer" aria-label="Open Discord">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
             </svg>
           </a>
-          <a class="youtube-icon" id="youtube-icon" href="https://www.youtube.com/@chaosworksdev" target="_blank" rel="noopener noreferrer" aria-label="Open YouTube">
+          <a class="icon-link" id="youtube-icon" href="https://www.youtube.com/@chaosworksdev" target="_blank" rel="noopener noreferrer" aria-label="Open YouTube">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12 9.6 15.6z"/>
             </svg>
           </a>
+          <button class="cart-button" id="open-cart" type="button" aria-label="Open basket">
+            <span>Basket</span>
+            <strong id="cart-count">0</strong>
+          </button>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+            Menu
+          </button>
         </div>
       </div>
     </header>
@@ -68,50 +69,67 @@
 
     <main>
       <section class="hero" id="top">
-        <div class="hero-media">
-          <img class="hero-blur" src="assets/hero-blur.jpg" alt="" aria-hidden="true" decoding="async" fetchpriority="low" />
-          <div class="hero-stage">
-            <img
-              class="hero-sharp"
-              src="assets/hero.jpg"
-              alt="Chaosworks Development Studio logo with a crowned T, a joker, and green and purple smoke"
-              decoding="async"
-              fetchpriority="high"
-            />
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="kicker" id="platform-label">Development studio</p>
+            <h1>
+              <span class="display">Chaosworks Development</span>
+              <span class="hero-sub">by teedargyy</span>
+            </h1>
+            <p>Welcome to Chaosworks Development. We build immersive FiveM assets — scripts, vehicles, clothing, and one-off work — so a server can look like nobody else’s.</p>
+            <p>Browse the counter, commission something custom, or write to the bench. Thank you for being here.</p>
+            <div class="hero-actions">
+              <a class="btn solid" href="#store">Enter the store</a>
+              <a class="btn ghost" href="#studio">The studio</a>
+            </div>
           </div>
-          <span class="hero-sweep" aria-hidden="true"></span>
+          <figure class="hero-plate">
+            <div class="frame">
+              <img
+                src="assets/hero.jpg"
+                alt="Chaosworks house mark: a crowned T, a joker, and green and violet smoke"
+                width="1344"
+                height="756"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
+            <figcaption>
+              <span>House mark</span>
+              <span>Plate 01</span>
+            </figcaption>
+          </figure>
         </div>
-        <div class="hero-copy wrap">
-          <p class="eyebrow" id="platform-label">Development studio</p>
-          <h1 class="sr-only">Teedargyy Chaosworks</h1>
-          <div class="lede" id="hero-lede">
-            <p>👋 <strong>Welcome to Chaosworks Development!</strong></p>
-            <p>Thank you for joining us! We're glad to have you here.</p>
-            <p>
-              At <strong>Chaosworks Development</strong>, we specialise in creating high-quality, immersive and unique
-              assets for FiveM servers. From custom-designed vehicles and clothing to server-ready assets and bespoke
-              creations, our goal is to help server owners bring their ideas to life and stand out from the crowd.
-            </p>
-            <p>
-              Whether you're here to browse our creations, purchase assets, request something custom or simply find out
-              more about what we do, we're here to help!
-            </p>
-            <p>If you have any questions or need assistance, don't hesitate to reach out to our team.</p>
-            <p><strong>Thank you for choosing Chaosworks Development – let's create something extraordinary!</strong> 🖤</p>
+        <dl class="wrap facts">
+          <div>
+            <dt><span>01</span> Tebex checkout</dt>
+            <dd>Card details never touch this page.</dd>
           </div>
-          <div class="hero-actions">
-            <a class="btn solid" href="#store">Enter the store</a>
-            <a class="btn ghost" href="#studio">The studio</a>
+          <div>
+            <dt><span>02</span> Cfx.re delivery</dt>
+            <dd>Sign in once. The asset follows your account.</dd>
           </div>
-        </div>
+          <div>
+            <dt><span>03</span> Studio support</dt>
+            <dd>Install help lives on Discord.</dd>
+          </div>
+        </dl>
       </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Scripts</span><i></i><span>Loading screens</span><i></i><span>Free tools</span><i></i><span>Custom commissions</span><i></i><span>Vehicles</span><i></i><span>Clothing</span><i></i><span>Cinematics</span><i></i><span>FiveM</span><i></i>
+          <span>Scripts</span><i></i><span>Loading screens</span><i></i><span>Free tools</span><i></i><span>Custom commissions</span><i></i><span>Vehicles</span><i></i><span>Clothing</span><i></i><span>Cinematics</span><i></i><span>FiveM</span><i></i>
+        </div>
+      </div>
 
       <section class="store" id="store">
         <div class="wrap">
           <div class="store-head">
             <div>
-              <p class="eyebrow">The counter</p>
+              <p class="kicker">02 — The counter</p>
               <h2 id="store-heading">Packages</h2>
+              <p class="store-count" id="store-count">Pulling the live shelf from Tebex.</p>
             </div>
             <label class="search">
               <span class="sr-only">Search packages</span>
@@ -120,48 +138,34 @@
           </div>
           <p id="mode-note" class="mode-note" hidden></p>
           <div id="identity" class="identity" hidden>
-            <p id="cfx-copy">Sign in with CFX so the script is delivered to your Cfx.re account.</p>
-            <button class="btn green" id="cfx-signin" type="button">Sign in with CFX</button>
+            <p id="cfx-copy">Sign in with CFX before checkout. Tebex delivers the asset to that Cfx.re account.</p>
+            <button class="btn solid" id="cfx-signin" type="button">Sign in with CFX</button>
             <p id="cfx-status" hidden></p>
           </div>
           <div id="chips" class="chips" role="tablist" aria-label="Categories"></div>
           <div id="grid" class="grid" aria-live="polite"></div>
-          <div class="store-terms prose" id="store-terms">
-            <p class="eyebrow">Chaosworks</p>
-            <h2>Terms</h2>
-            <p>By buying or downloading from Chaosworks Development you agree to the following.</p>
-            <h3>Delivery</h3>
-            <p>Sign in with CFX before checkout. Assets are delivered to that Cfx.re account through Tebex.</p>
-            <h3>Licence</h3>
-            <p>You may use the asset on servers you own or run. You may not resell, reupload, leak, or claim the files as your own. Editing the config for your own server is fine.</p>
-            <h3>Support</h3>
-            <p>Install steps come with the download. If you get stuck, open a ticket on our Discord: <a href="https://discord.gg/TNQyCwhDa">discord.gg/TNQyCwhDa</a></p>
-            <h3>Refunds</h3>
-            <p>Free packages have nothing to refund. Paid digital goods are not refunded once they have been delivered to your Cfx.re account. If a script will not start, contact us on Discord and we will help you get it running.</p>
-          </div>
         </div>
       </section>
 
-      <section class="studio" id="studio" hidden>
+      <section class="studio paper" id="studio">
         <div class="wrap studio-grid">
-          <figure class="gold-frame">
-            <img class="studio-lockup" src="assets/logo-lockup.jpg" alt="Teedargyy Chaosworks Development Studio" decoding="async" loading="lazy" />
+          <figure>
+            <div class="studio-plate">
+              <img class="studio-lockup" src="assets/logo-lockup.jpg" alt="Teedargyy Chaosworks Development Studio" decoding="async" loading="lazy" />
+            </div>
+            <figcaption>Studio plate</figcaption>
           </figure>
           <div>
-            <p class="eyebrow">Chaosworks</p>
+            <p class="kicker">03 — The house</p>
             <h2>Development studio</h2>
             <div id="studio-copy" class="prose">
-              <p>
-                Chaosworks Development builds FiveM scripts, vehicles, clothing, and custom work for roleplay servers.
-              </p>
-              <p>
-                Sign in with CFX before you check out. Tebex delivers the asset to that Cfx.re account. Questions, install help, and custom requests go through our Discord.
-              </p>
+              <p>Chaosworks Development builds FiveM scripts, vehicles, clothing, and custom work for roleplay servers.</p>
+              <p>Sign in with CFX before you check out. Tebex delivers the asset to that Cfx.re account. Questions, install help, and custom requests go through Discord.</p>
             </div>
             <ul class="pillars">
               <li>
                 <strong>The catalog</strong>
-                <span>Scripts, vehicles, clothing, and custom work, listed with your Tebex prices.</span>
+                <span>Scripts, vehicles, clothing, and custom work, listed at your Tebex prices.</span>
               </li>
               <li>
                 <strong>Checkout</strong>
@@ -176,48 +180,81 @@
         </div>
       </section>
 
-      <section class="team" id="team" hidden>
+      <section class="team" id="team">
         <div class="wrap">
-          <p class="eyebrow">Chaosworks</p>
+          <p class="kicker">04 — Portraits</p>
           <h2>The team</h2>
           <div id="team-grid" class="team-grid"></div>
         </div>
       </section>
 
-      <section class="cinema" id="cinematics" hidden>
+      <section class="cinema" id="cinematics">
         <div class="wrap">
-          <p class="eyebrow">Chaosworks</p>
           <div class="cinema-title">
-            <h2>Cinematics</h2>
+            <div>
+              <p class="kicker">05 — The reel</p>
+              <h2>Cinematics</h2>
+            </div>
             <p class="cinema-sign">By Gabbo</p>
           </div>
           <div id="cinema-grid" class="cinema-grid"></div>
         </div>
       </section>
 
-      <section class="page-view wrap" id="page-view" hidden>
-        <p class="eyebrow">Page</p>
-        <h2 id="page-title"></h2>
-        <div id="page-content" class="prose"></div>
+      <div id="page-sections"></div>
+
+      <section class="terms paper" id="terms">
+        <div class="wrap">
+          <p class="kicker">06 — The fine print</p>
+          <h2>Terms</h2>
+          <p class="terms-lead">By buying or downloading from Chaosworks Development you agree to the following.</p>
+          <div class="terms-grid">
+            <article>
+              <h3>Delivery</h3>
+              <p>Sign in with CFX before checkout. Assets are delivered to that Cfx.re account through Tebex.</p>
+            </article>
+            <article>
+              <h3>Licence</h3>
+              <p>You may use the asset on servers you own or run. You may not resell, reupload, leak, or claim the files as your own. Editing the config for your own server is fine.</p>
+            </article>
+            <article>
+              <h3>Support</h3>
+              <p>Install steps come with the download. If you get stuck, open a ticket on our Discord: <a href="https://discord.gg/Nb7AfuPkvp">discord.gg/Nb7AfuPkvp</a></p>
+            </article>
+            <article>
+              <h3>Refunds</h3>
+              <p>Free packages have nothing to refund. Paid digital goods are not refunded once they have been delivered to your Cfx.re account. If a script will not start, contact us on Discord and we will help you get it running.</p>
+            </article>
+          </div>
+          <a class="btn ink" href="https://discord.gg/Nb7AfuPkvp" target="_blank" rel="noopener noreferrer">Open Discord</a>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
       <div class="wrap footer-inner">
-        <img src="assets/logo-mark.jpg" alt="" width="92" height="92" decoding="async" loading="lazy" />
+        <img src="assets/logo-mark.jpg" alt="" width="64" height="64" decoding="async" loading="lazy" />
         <div>
-          <p class="wordmark">Teedargyy Chaosworks</p>
-          <p class="tag">Development studio</p>
+          <p class="wordmark">Chaosworks Development</p>
+          <p class="byline">by teedargyy</p>
+          <p class="tag">Development studio · Secure checkout by Tebex</p>
         </div>
-        <p class="fine" id="fine-print">Secure checkout by Tebex.</p>
+        <div class="footer-actions">
+          <a class="btn ghost" href="https://discord.gg/Nb7AfuPkvp" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a class="btn ghost" href="https://www.youtube.com/@chaosworksdev" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <button class="btn ghost" id="footer-cfx" type="button">CFX sign-in</button>
+        </div>
       </div>
     </footer>
 
     <div id="backdrop" class="backdrop" hidden></div>
     <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="cart-heading">
       <div class="drawer-head">
-        <h2 id="cart-heading">Basket</h2>
-        <button id="close-cart" type="button">Close</button>
+        <div>
+          <p class="receipt-kicker">Receipt</p>
+          <h2 id="cart-heading">Basket</h2>
+        </div>
+        <button id="close-cart" type="button" aria-label="Close basket">Close</button>
       </div>
       <div id="cart-body" class="drawer-body"></div>
     </aside>
