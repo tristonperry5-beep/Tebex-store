@@ -1147,6 +1147,11 @@
       icon.href = config.discordUrl;
       icon.hidden = false;
     }
+    if (config.youtubeUrl) {
+      const icon = $("youtube-icon");
+      icon.href = config.youtubeUrl;
+      icon.hidden = false;
+    }
     if (config.serverUrl) {
       const link = $("server-link");
       link.href = config.serverUrl;
